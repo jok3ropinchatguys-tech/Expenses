@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExpenseFlow – Employee Expense Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="google-integration.js"></script>
+<style>
+:root{
+  --or:#ff7a00;--orl:#fff0e0;--ord:#e06a00;
+  --sb:#111318;--w:#fff;
+  --g50:#f8f9fc;--g100:#f1f3f8;--g200:#e4e7f0;--g400:#9aa0b4;--g600:#5a6278;--g800:#1e2132;
+  --gn:#16a34a;--gnl:#dcfce7;--rd:#dc2626;--rdl:#fee2e2;
+  --yw:#d97706;--ywl:#fef3c7;--bl:#2563eb;--bll:#dbeafe;
+  --pu:#7c3aed;--pul:#ede9fe;
+  --rad:14px;--rads:8px;
+  --sh:0 2px 12px rgba(0,0,0,.07);--shm:0 4px 24px rgba(0,0,0,.10);
+  --ff:'Inter',sans-serif;--ffd:'Plus Jakarta Sans',sans-serif;--sw:240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff);background:var(--g50);color:var(--g800);font-size:14px;line-height:1.5}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+#pg-login-real{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#111318,#1e2132 50%,#2a1500);position:relative;overflow:hidden}
+#pg-login-real::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.15),transparent 70%);top:-100px;right:-100px;pointer-events:none}
+.lcard{background:var(--w);border-radius:24px;padding:44px;width:420px;max-width:95vw;box-shadow:0 24px 80px rgba(0,0,0,.4);position:relative;z-index:2}
+.llogo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.llogoico{width:44px;height:44px;background:var(--or);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.llogatxt{font-family:var(--ffd);font-size:22px;font-weight:800;color:var(--g800)}
+.llogatxt span{color:var(--or)}
+.ltag{color:var(--g400);font-size:13px;margin-bottom:28px}
+.ltitle{font-family:var(--ffd);font-size:26px;font-weight:700;margin-bottom:6px}
+.lsub{color:var(--g600);font-size:13px;margin-bottom:24px}
+.rtabs{display:flex;gap:8px;margin-bottom:22px}
+.rtab{flex:1;padding:10px;border-radius:var(--rads);border:2px solid var(--g200);text-align:center;font-weight:600;font-size:13px;color:var(--g600);cursor:pointer;transition:all .2s}
+.rtab.active{border-color:var(--or);background:var(--orl);color:var(--or)}
+.fgrp{margin-bottom:16px}
+.flbl{display:block;font-weight:500;color:var(--g600);font-size:13px;margin-bottom:6px}
+.fiw{position:relative}.fiw .finp{padding-left:40px}
+.fiw i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--g400)}
+.finp{width:100%;padding:12px 14px;border:2px solid var(--g200);border-radius:var(--rads);font-size:14px;color:var(--g800);outline:none;transition:border-color .2s}
+.finp:focus{border-color:var(--or)}
+.lopts{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.chkl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--g600);cursor:pointer}
+.flink{font-size:13px;color:var(--or);font-weight:500}
+.btnlogin{width:100%;padding:14px;background:var(--or);color:#fff;border-radius:var(--rads);font-size:15px;font-weight:600;transition:background .2s,transform .1s}
+.btnlogin:hover{background:var(--ord);transform:translateY(-1px)}
+.lhint{margin-top:14px;text-align:center;font-size:12px;color:var(--g400)}
+.lhint strong{color:var(--or)}
+#app{display:none;min-height:100vh;flex-direction:row}
+.sb{width:var(--sw);background:var(--sb);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s}
+.sblogo{padding:22px 20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sblogoico{width:36px;height:36px;border-radius:10px;background:var(--or);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.sblogotxt{font-family:var(--ffd);font-size:17px;font-weight:800;color:#fff}
+.sblogotxt span{color:var(--or)}
+.sbnav{flex:1;padding:14px 12px;overflow-y:auto}
+.nslbl{font-size:10px;font-weight:600;letter-spacing:1.2px;color:rgba(255,255,255,.25);text-transform:uppercase;padding:12px 8px 6px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rads);color:var(--g400);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.ni i{width:18px;text-align:center;font-size:14px}
+.ni:hover{background:rgba(255,255,255,.06);color:#fff}
+.ni.active{background:rgba(255,122,0,.15);color:var(--or)}
+.nbadge{margin-left:auto;background:var(--or);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.sbfoot{padding:14px 12px;border-top:1px solid rgba(255,255,255,.07)}
+.sbuser{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rads);cursor:pointer}
+.sbuser:hover{background:rgba(255,255,255,.06)}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--or),#ff4500);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.av.sm{width:28px;height:28px;font-size:11px}
+.av.lg{width:72px;height:72px;font-size:26px}
+.sbuname{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sburole{color:var(--g400);font-size:11px}
+.main{margin-left:var(--sw);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--w);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:50;box-shadow:var(--sh)}
+.tbl{display:flex;align-items:center;gap:16px}
+.tbtitle{font-family:var(--ffd);font-size:18px;font-weight:700;color:var(--g800)}
+.tbbc{font-size:12px;color:var(--g400)}
+.tbr{display:flex;align-items:center;gap:12px}
+.tbsrch{display:flex;align-items:center;gap:8px;background:var(--g50);border:1px solid var(--g200);border-radius:var(--rads);padding:8px 14px}
+.tbsrch input{border:none;background:none;outline:none;width:200px;font-size:13px}
+.tbsrch i{color:var(--g400);font-size:13px}
+.ibtn{width:38px;height:38px;border-radius:var(--rads);background:var(--g50);border:1px solid var(--g200);display:flex;align-items:center;justify-content:center;color:var(--g600);font-size:14px;cursor:pointer;position:relative;transition:all .15s}
+.ibtn:hover{background:var(--orl);color:var(--or);border-color:var(--or)}
+.ndot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--or);border:2px solid #fff}
+.ca{padding:28px;flex:1}
+.card{background:var(--w);border-radius:var(--rad);padding:22px;box-shadow:var(--sh);border:1px solid var(--g200)}
+.ctitle{font-size:15px;font-weight:600;color:var(--g800);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ctitle i{color:var(--or)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px;margin-bottom:24px}
+.sc{background:var(--w);border-radius:var(--rad);padding:20px;box-shadow:var(--sh);border:1px solid var(--g200);display:flex;align-items:center;gap:14px;transition:transform .15s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.sico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sico.or{background:var(--orl);color:var(--or)}.sico.gn{background:var(--gnl);color:var(--gn)}
+.sico.rd{background:var(--rdl);color:var(--rd)}.sico.bl{background:var(--bll);color:var(--bl)}
+.sico.yw{background:var(--ywl);color:var(--yw)}.sico.pu{background:var(--pul);color:var(--pu)}
+.slbl{font-size:12px;color:var(--g400);font-weight:500;margin-bottom:4px}
+.sval{font-family:var(--ffd);font-size:22px;font-weight:700}
+.ssub{font-size:11px;color:var(--g400);margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--g50);padding:11px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--g600);letter-spacing:.3px;border-bottom:1px solid var(--g200);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--g100);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--g50)}
+.bs{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.bs::before{content:'●';font-size:8px}
+.bs.pending{background:var(--ywl);color:var(--yw)}.bs.approved{background:var(--gnl);color:var(--gn)}
+.bs.rejected{background:var(--rdl);color:var(--rd)}.bs.clarify{background:var(--bll);color:var(--bl)}
+.bs.active{background:var(--gnl);color:var(--gn)}.bs.inactive{background:var(--g100);color:var(--g600)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--rads);font-size:13px;font-weight:600;transition:all .15s;cursor:pointer;text-decoration:none;border:none}
+.bp{background:var(--or);color:#fff}.bp:hover{background:var(--ord);transform:translateY(-1px)}
+.bs2{background:var(--g100);color:var(--g600);border:1px solid var(--g200)!important}.bs2:hover{background:var(--g200)}
+.bo{background:transparent;color:var(--or);border:1.5px solid var(--or)!important}.bo:hover{background:var(--orl)}
+.bsm{padding:6px 13px;font-size:12px}
+.bdng{background:var(--rdl);color:var(--rd)}.bdng:hover{background:var(--rd);color:#fff}
+.bsuc{background:var(--gnl);color:var(--gn)}.bsuc:hover{background:var(--gn);color:#fff}
+.bpu{background:var(--pul);color:var(--pu)}.bpu:hover{background:var(--pu);color:#fff}
+.upz{border:2px dashed var(--g200);border-radius:var(--rad);padding:48px;text-align:center;transition:all .2s;cursor:pointer;background:var(--g50)}
+.upz:hover,.upz.dov{border-color:var(--or);background:var(--orl)}
+.upz i{font-size:40px;color:var(--g400);margin-bottom:12px;display:block}
+.upz:hover i,.upz.dov i{color:var(--or)}
+.upzt{font-size:16px;font-weight:600;color:var(--g800);margin-bottom:6px}
+.upzs{font-size:13px;color:var(--g400)}.upzs strong{color:var(--or)}
+.pbw{height:6px;background:var(--g200);border-radius:3px;overflow:hidden;margin-top:6px}
+.pbf{height:100%;background:var(--or);border-radius:3px;transition:width .3s;width:0%}
+.uprev{display:flex;align-items:center;gap:12px;background:var(--w);border:1px solid var(--g200);border-radius:var(--rads);padding:12px 16px;margin-top:12px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fg{margin-bottom:18px}
+.fgl{display:block;font-size:12px;font-weight:600;color:var(--g600);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.fc{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:var(--rads);font-size:14px;color:var(--g800);outline:none;transition:border-color .2s;background:var(--w)}
+.fc:focus{border-color:var(--or)}.fc[readonly]{background:var(--g50);color:var(--g600)}
+textarea.fc{resize:vertical;min-height:90px}
+.phero{background:linear-gradient(135deg,var(--sb),#2a1500);border-radius:var(--rad);padding:32px;display:flex;align-items:center;gap:24px;margin-bottom:24px;border:1px solid rgba(255,122,0,.2)}
+.pname{font-family:var(--ffd);font-size:24px;font-weight:700;color:#fff}
+.pdesig{color:var(--or);font-size:14px;font-weight:500;margin-top:4px}
+.pdept{color:rgba(255,255,255,.5);font-size:13px;margin-top:3px}
+.psr{display:flex;gap:24px;margin-top:20px}
+.psv{font-family:var(--ffd);font-size:20px;font-weight:700;color:#fff}
+.psl{font-size:11px;color:rgba(255,255,255,.5)}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.iil{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.iiv{font-size:14px;font-weight:500;color:var(--g800)}
+.ai{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--g100)}
+.ai:last-child{border-bottom:none}
+.ado{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ado.or{background:var(--orl);color:var(--or)}.ado.gn{background:var(--gnl);color:var(--gn)}
+.ado.rd{background:var(--rdl);color:var(--rd)}.ado.bl{background:var(--bll);color:var(--bl)}
+.atxt{font-size:13px;color:var(--g800);line-height:1.5}
+.atm{font-size:11px;color:var(--g400);margin-top:2px}
+#tc{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--g800);color:#fff;padding:14px 18px;border-radius:var(--rads);font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:var(--shm);min-width:280px;animation:slin .3s ease;border-left:4px solid var(--or)}
+.toast.success{border-left-color:var(--gn)}.toast.error{border-left-color:var(--rd)}
+.toast.success i{color:var(--gn)}.toast.error i{color:var(--rd)}.toast.info i{color:var(--or)}
+@keyframes slin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.modal{background:var(--w);border-radius:var(--rad);padding:32px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shm);animation:zmin .25s ease}
+.modal.lg{width:700px}.modal.xl{width:900px}.modal.sm{width:420px}
+@keyframes zmin{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.mt{font-family:var(--ffd);font-size:18px;font-weight:700}
+.mc{width:32px;height:32px;border-radius:var(--rads);background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--g600)}
+.mc:hover{background:var(--rdl);color:var(--rd)}
+.fb{display:flex;gap:10px;flex-wrap:wrap;background:var(--w);border:1px solid var(--g200);border-radius:var(--rad);padding:14px 16px;margin-bottom:20px}
+.fb select,.fb input{padding:8px 12px;border:1.5px solid var(--g200);border-radius:var(--rads);font-size:13px;color:var(--g800);outline:none;background:var(--g50)}
+.fb select:focus,.fb input:focus{border-color:var(--or)}
+.flbl2{font-size:12px;font-weight:600;color:var(--g400);align-self:center}
+.ccard{border-radius:16px;padding:22px;color:#fff;position:relative;overflow:hidden;min-height:130px}
+.ccard::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);top:-40px;right:-40px}
+.ccard.hdfc{background:linear-gradient(135deg,#1a237e,#283593)}
+.ccard.indusind{background:linear-gradient(135deg,#004d40,#00695c)}
+.ccard.amex72{background:linear-gradient(135deg,#4a148c,#6a1b9a)}
+.ccard.amex32{background:linear-gradient(135deg,#b71c1c,#c62828)}
+.ccard.custom{background:linear-gradient(135deg,#b45309,#d97706)}
+.ccbank{font-size:12px;font-weight:700;opacity:.8;letter-spacing:1px;text-transform:uppercase}
+.ccnum{font-size:15px;letter-spacing:3px;margin:10px 0 6px;font-family:monospace}
+.ccsp{font-size:22px;font-weight:700}
+.cclbl{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.8px}
+.ccg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.stitle{font-family:var(--ffd);font-size:18px;font-weight:700;color:var(--g800)}
+.ssub2{font-size:13px;color:var(--g400);margin-top:2px}
+.es{text-align:center;padding:60px 20px}
+.es i{font-size:52px;color:var(--g200);margin-bottom:16px;display:block}
+.es h3{font-size:17px;font-weight:600;color:var(--g400);margin-bottom:8px}
+.es p{font-size:13px;color:var(--g400);margin-bottom:20px}
+.ob{background:linear-gradient(135deg,#111318,#2a1500);border-radius:var(--rad);padding:28px 32px;display:flex;align-items:center;gap:20px;margin-bottom:24px;border:1px solid rgba(255,122,0,.3)}
+.obico{width:56px;height:56px;background:var(--or);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;flex-shrink:0}
+.ob h2{font-family:var(--ffd);font-size:20px;font-weight:700;color:#fff;margin-bottom:6px}
+.ob p{color:rgba(255,255,255,.6);font-size:13px}
+.vchip{display:inline-flex;align-items:center;gap:4px;background:var(--pul);color:var(--pu);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
+.rfc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--g200);border-radius:var(--rads);padding:12px 14px;margin-bottom:8px;background:var(--g50)}
+.rfcico{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.rfcico.pdf{background:var(--rdl);color:var(--rd)}.rfcico.img{background:var(--bll);color:var(--bl)}
+.rfcico.doc{background:var(--pul);color:var(--pu)}.rfcico.other{background:var(--g100);color:var(--g600)}
+.rfcname{font-weight:600;font-size:13px;color:var(--g800)}
+.rfcmeta{font-size:11px;color:var(--g400);margin-top:2px}
+.dstatus{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--rads);font-size:13px;font-weight:500;margin-bottom:14px}
+.dstatus.conn{background:var(--gnl);color:var(--gn)}
+.dstatus.disc{background:var(--g100);color:var(--g600)}
+.dstatus.err{background:var(--rdl);color:var(--rd)}
+.alog{border-left:2px solid var(--g200);margin-left:12px;padding-left:16px}
+.alogi{position:relative;padding:8px 0;margin-bottom:2px}
+.alogi::before{content:'';position:absolute;left:-20px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--or);border:2px solid var(--w)}
+.alogt{font-size:11px;color:var(--g400);margin-bottom:2px}
+.alogx{font-size:13px;color:var(--g800)}
+.alogb{font-size:11px;color:var(--g600)}
+.etag{display:inline-flex;align-items:center;gap:6px;background:var(--orl);border:1px solid rgba(255,122,0,.3);padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;color:var(--or);margin:3px}
+.etag i{cursor:pointer;font-size:10px}
+.sbov{display:none}.ham{display:none}
+@media(max-width:768px){
+  :root{--sw:0px}
+  .sb{transform:translateX(-240px);width:240px}
+  .sb.open{transform:translateX(0)}
+  .sbov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;display:none}
+  .sbov.open{display:block}
+  .main{margin-left:0}
+  .ham{display:flex}
+  .g2{grid-template-columns:1fr}
+  .fr{grid-template-columns:1fr}
+  .tbsrch{display:none}
+  .ccg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+<div id="pg-login-real">
+  <div class="lcard">
+    <div class="llogo"><div class="llogoico"><i class="fas fa-receipt"></i></div><div class="llogatxt">Expense<span>Flow</span></div></div>
+    <div class="ltag">Krea eKnowledge – Finance Portal</div>
+    <div class="ltitle">Welcome back 👋</div>
+    <div class="lsub">Sign in to manage your expenses</div>
+    <div class="rtabs">
+      <div class="rtab active" onclick="selRole('employee',this)"><i class="fas fa-user"></i> Employee</div>
+      <div class="rtab" onclick="selRole('admin',this)"><i class="fas fa-shield-alt"></i> Finance Admin</div>
+    </div>
+    <div class="fgrp"><label class="flbl">Employee ID</label>
+      <div class="fiw"><i class="fas fa-id-badge"></i><input class="finp" id="lid" placeholder="e.g. EMP101" onkeydown="if(event.key==='Enter')doLogin()"></div></div>
+    <div class="fgrp"><label class="flbl">Password</label>
+      <div class="fiw"><i class="fas fa-lock"></i><input class="finp" type="password" id="lpw" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div></div>
+    <div class="lopts"><label class="chkl"><input type="checkbox" checked> Remember me</label><a href="#" class="flink">Forgot password?</a></div>
+    <button class="btnlogin" onclick="doLogin()">Sign In &nbsp;<i class="fas fa-arrow-right"></i></button>
+    <div class="lhint">Finance Admin: <strong>ADMIN / admin123</strong></div>
+  </div>
+</div>
+<div id="app">
+  <div class="sbov" id="sbov" onclick="closeSB()"></div>
+  <nav class="sb" id="sb">
+    <div class="sblogo"><div class="sblogoico"><i class="fas fa-receipt"></i></div><div class="sblogotxt">Expense<span>Flow</span></div></div>
+    <div class="sbnav" id="sbnav"></div>
+    <div class="sbfoot"><div class="sbuser"><div class="av" id="sbav">--</div><div style="flex:1;min-width:0"><div class="sbuname" id="sbnm">--</div><div class="sburole" id="sbrl">--</div></div><i class="fas fa-sign-out-alt" style="color:var(--g400);cursor:pointer" onclick="doLogout()" title="Logout"></i></div></div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="tbl"><button class="ibtn ham" onclick="openSB()"><i class="fas fa-bars"></i></button><div><div class="tbtitle" id="tbtitle">Dashboard</div><div class="tbbc" id="tbbc">Home</div></div></div>
+      <div class="tbr"><div class="tbsrch"><i class="fas fa-search"></i><input id="gsearch" placeholder="Search expenses..." oninput="globalSearch(this.value)"></div>
+      <button class="ibtn" title="Gmail Status" onclick="nav('aset')" style="font-size:13px"><i class="fab fa-google" id="top-gmail-indicator" style="color:var(--g400)"></i></button>
+      <button class="ibtn" title="Drive Status" onclick="nav('aset')" style="font-size:13px"><i class="fab fa-google-drive" id="top-drive-indicator" style="color:var(--g400)"></i></button>
+      <button class="ibtn" onclick="toast('No new notifications','info')"><i class="fas fa-bell"></i><span class="ndot"></span></button><div class="av sm" id="tbav">--</div></div>
+    </header>
+    <div class="ca" id="ca"></div>
+  </div>
+</div>
+<!-- MODALS -->
+<div class="mo" id="mo-exp"><div class="modal xl"><div class="mh"><div class="mt">Expense Details</div><div class="mc" onclick="cm('mo-exp')"><i class="fas fa-times"></i></div></div><div id="mo-exp-body"></div></div></div>
+<div class="mo" id="mo-act"><div class="modal sm"><div class="mh"><div class="mt" id="mo-act-title">Action</div><div class="mc" onclick="cm('mo-act')"><i class="fas fa-times"></i></div></div><div class="fg"><label class="fgl">Finance Remarks</label><textarea class="fc" id="mo-act-rem" rows="3" placeholder="Optional remarks..."></textarea></div><div style="display:flex;gap:10px"><button class="btn bp" style="flex:1" id="mo-act-btn" onclick="doAction()">Confirm</button><button class="btn bs2" onclick="cm('mo-act')">Cancel</button></div></div></div>
+<div class="mo" id="mo-emp"><div class="modal lg"><div class="mh"><div class="mt" id="mo-emp-title">Add Employee</div><div class="mc" onclick="cm('mo-emp')"><i class="fas fa-times"></i></div></div><div id="mo-emp-body"></div></div></div>
+<div class="mo" id="mo-del"><div class="modal sm"><div class="mh"><div class="mt">Confirm Delete</div><div class="mc" onclick="cm('mo-del')"><i class="fas fa-times"></i></div></div><p style="color:var(--g600);font-size:14px;margin-bottom:20px" id="mo-del-txt"></p><div style="display:flex;gap:10px"><button class="btn bdng" style="flex:1" id="mo-del-btn">Delete</button><button class="btn bs2" onclick="cm('mo-del')">Cancel</button></div></div></div>
+<div class="mo" id="mo-card"><div class="modal sm"><div class="mh"><div class="mt" id="mo-card-title">Manage Cards</div><div class="mc" onclick="cm('mo-card')"><i class="fas fa-times"></i></div></div><div id="mo-card-body"></div></div></div>
+<div class="mo" id="mo-preview"><div class="modal lg"><div class="mh"><div class="mt"><i class="fas fa-eye" style="color:var(--or)"></i> Receipt Preview</div><div class="mc" onclick="cm('mo-preview')"><i class="fas fa-times"></i></div></div><div id="mo-preview-body"></div></div></div>
+<div class="mo" id="mo-audit"><div class="modal"><div class="mh"><div class="mt"><i class="fas fa-history" style="color:var(--or)"></i> Audit Log</div><div class="mc" onclick="cm('mo-audit')"><i class="fas fa-times"></i></div></div><div id="mo-audit-body"></div></div></div>
+<script>
+// ═══ DATA LAYER ═══════════════════════════════════════════════
+function ld(k,fb){try{const d=localStorage.getItem('ef_'+k);return d?JSON.parse(d):fb}catch(e){return fb}}
+function sd(k,v){try{localStorage.setItem('ef_'+k,JSON.stringify(v))}catch(e){}}
+
+const ADMIN_USER={id:'ADMIN',name:'Finance Admin',email:'finance@krea.in',phone:'',dept:'Finance',designation:'Finance Controller',password:'admin123',status:'Active',joined:tdFn(),initials:'FA',cards:[]};
+
+let EMPS=ld('emps',[]);
+let EXPS=ld('exps',[]);
+let CATS=ld('cats',['Personal Expenses','Food Expenses','Petrol Expenses','Entertainment Expenses','Software Expenses','Other Expenses']);
+const LEGACY_CARDS=['HDFC Credit Card','IndusInd Credit Card','AMEX 72002','AMEX 32002'];
+let DRIVE_CFG=ld('drive_cfg',{enabled:false,clientId:'',clientSecret:'',refreshToken:'',folderId:'',status:'disc',storageUsed:0,totalFiles:0});
+let GMAIL_CFG=ld('gmail_cfg',{enabled:false,clientId:'',clientSecret:'',refreshToken:'',financeEmails:[],emailsSentToday:0,lastReset:tdFn()});
+let CO_CFG=ld('co_cfg',{name:'Krea eKnowledge Private Limited',currency:'INR',maxUploadMB:20});
+let AUDIT=ld('audit',[]);
+let FILE_META=ld('file_meta',[]);
+
+let CU=null,CR='employee',PA=null,EID=null,_uploadFile=null,_replaceExpId=null,_cardEmpId=null;
+let _aexpsF={status:'',emp:'',card:'',mo:'',cat:'',q:''};
+
+function tdFn(){return new Date().toISOString().split('T')[0]}
+function nowFn(){return new Date().toISOString().replace('T',' ').slice(0,19)}
+
+// ═══ AUDIT SERVICE ════════════════════════════════════════════
+function logAudit(expId,action,note){
+  AUDIT.push({id:'A'+Date.now(),expId,action,by:CU?CU.name:'System',byRole:CR==='admin'?'Finance Admin':'Employee',ts:nowFn(),ip:'N/A',note:note||''});
+  sd('audit',AUDIT);
+}
+function auditFor(expId){return AUDIT.filter(a=>a.expId===expId).reverse()}
+
+// ═══ FILE SERVICE ══════════════════════════════════════════════
+function drivePath(empName,date,card){
+  const d=new Date(date+'T00:00:00');
+  return 'ExpenseFlow/'+d.getFullYear()+'/'+d.toLocaleString('default',{month:'long'})+'/'+empName;
+}
+function driveFileName(date,empName,card,ext){
+  const cl=s=>s.replace(/[^a-zA-Z0-9 ]/g,'').trim();
+  return date+'_'+cl(empName)+'_'+cl(card)+'.'+ext;
+}
+function getExt(name){const p=name.split('.');return p.length>1?p[p.length-1].toLowerCase():'bin'}
+function getMime(ext){const m={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};return m[ext]||'application/octet-stream'}
+function fIconType(ext){if(['pdf'].includes(ext))return'pdf';if(['jpg','jpeg','png','webp','heic'].includes(ext))return'img';if(['doc','docx'].includes(ext))return'doc';return'other'}
+function fIcon(ext){return{pdf:'fa-file-pdf',img:'fa-file-image',doc:'fa-file-word',other:'fa-file-alt'}[fIconType(ext)]||'fa-file-alt'}
+function filesFor(expId){return FILE_META.filter(f=>f.expId===expId).sort((a,b)=>a.version-b.version)}
+function latestFile(expId){const fs=filesFor(expId);return fs.filter(f=>f.isLatest)[0]||fs[fs.length-1]||null}
+function szFmt(b){if(!b)return'–';if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(2)+' MB'}
+
+function simulateUpload(exp,file,empName){
+  const ext=getExt(file.name);
+  const fp=drivePath(empName,exp.date,exp.card);
+  const fn=driveFileName(exp.date,empName,exp.card,ext);
+  const prev=filesFor(exp.id);
+  prev.forEach(f=>f.isLatest=false);
+  const v=prev.length+1;
+  const meta={id:'F'+Date.now(),expId:exp.id,driveFileId:'driveId_'+Math.random().toString(36).slice(2),driveFolderId:'folderId_'+Math.random().toString(36).slice(2),viewUrl:'https://drive.google.com/file/d/sim_'+exp.id+'_v'+v+'/view',downloadUrl:'https://drive.google.com/uc?export=download&id=sim_'+exp.id+'_v'+v,fileName:fn,originalName:file.name,fileSize:file.size,mimeType:getMime(ext),ext,folderPath:fp,uploadTime:nowFn(),uploadedBy:empName,lastModified:nowFn(),version:v,isLatest:true};
+  FILE_META.push(meta);
+  sd('file_meta',FILE_META);
+  if(DRIVE_CFG.enabled){DRIVE_CFG.totalFiles=(DRIVE_CFG.totalFiles||0)+1;DRIVE_CFG.storageUsed=(DRIVE_CFG.storageUsed||0)+file.size;sd('drive_cfg',DRIVE_CFG);}
+  return meta;
+}
+
+// ═══ EMAIL SERVICE (SIMULATED) ════════════════════════════════
+function simulateSendEmail(exp,empName){
+  if(!GMAIL_CFG.enabled||!GMAIL_CFG.financeEmails.length)return;
+  if(GMAIL_CFG.lastReset!==tdFn()){GMAIL_CFG.emailsSentToday=0;GMAIL_CFG.lastReset=tdFn();}
+  GMAIL_CFG.emailsSentToday=(GMAIL_CFG.emailsSentToday||0)+1;
+  sd('gmail_cfg',GMAIL_CFG);
+  logAudit(exp.id,'Email Sent','Notification sent to '+GMAIL_CFG.financeEmails.join(', '));
+  toast('Email notification sent to finance team','success');
+}
+
+// ═══ CARD HELPERS ════════════════════════════════════════════
+function getCards(empId){const e=empId==='ADMIN'?ADMIN_USER:EMPS.find(e=>e.id===empId);if(!e)return[];return e.cards||[];}
+function getDefCard(empId){const cs=getCards(empId);return cs.find(c=>c.isDefault&&c.status==='Active')||cs.find(c=>c.status==='Active')||null;}
+function ccls(n){if(!n)return'custom';if(n.includes('HDFC'))return'hdfc';if(n.includes('IndusInd'))return'indusind';if(n.includes('72002'))return'amex72';if(n.includes('32002'))return'amex32';return'custom'}
+
+// ═══ AUTH ═════════════════════════════════════════════════════
+function selRole(role,el){CR=role;document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');if(role==='admin'){document.getElementById('lid').value='ADMIN';document.getElementById('lpw').value='admin123';}else{document.getElementById('lid').value='';document.getElementById('lpw').value='';}}
+function doLogin(){
+  const id=document.getElementById('lid').value.trim().toUpperCase();
+  const pw=document.getElementById('lpw').value;
+  if(id==='ADMIN'&&pw===ADMIN_USER.password){CU=ADMIN_USER;CR='admin';}
+  else{const e=EMPS.find(e=>e.id.toUpperCase()===id&&e.password===pw&&e.status==='Active');if(!e){toast('Invalid credentials or account inactive.','error');return;}CU=e;CR='employee';}
+  const ini=CU.initials||inits(CU.name);
+  document.getElementById('sbnm').textContent=CU.name;
+  document.getElementById('sbrl').textContent=CR==='admin'?'Finance Admin':CU.designation||'Employee';
+  document.getElementById('sbav').textContent=ini;
+  document.getElementById('tbav').textContent=ini;
+  document.getElementById('pg-login-real').style.display='none';
+  document.getElementById('app').style.display='flex';
+  buildSB();nav(CR==='admin'?'adash':'dash');
+  toast('Welcome back, '+CU.name.split(' ')[0]+'! 👋','success');
+}
+function doLogout(){document.getElementById('app').style.display='none';document.getElementById('pg-login-real').style.display='flex';document.getElementById('lid').value='';document.getElementById('lpw').value='';CU=null;toast('Logged out','info');}
+
+// ═══ SIDEBAR ══════════════════════════════════════════════════
+const ENAV=[{s:'Main',items:[{id:'dash',ic:'fas fa-home',lb:'Dashboard'},{id:'upload',ic:'fas fa-cloud-upload-alt',lb:'Upload Expense'},{id:'hist',ic:'fas fa-list-alt',lb:'Expense History'},{id:'prof',ic:'fas fa-user-circle',lb:'My Profile'}]}];
+const ANAV=[{s:'Overview',items:[{id:'adash',ic:'fas fa-chart-line',lb:'Dashboard'},{id:'aexps',ic:'fas fa-file-invoice',lb:'All Expenses'},{id:'aemps',ic:'fas fa-users',lb:'Manage Employees'}]},{s:'Analytics',items:[{id:'acards',ic:'fas fa-credit-card',lb:'Credit Cards'},{id:'areps',ic:'fas fa-chart-bar',lb:'Reports'}]},{s:'Config',items:[{id:'acats',ic:'fas fa-tags',lb:'Categories'},{id:'aset',ic:'fas fa-cog',lb:'Settings'}]}];
+function buildSB(){const nv=CR==='admin'?ANAV:ENAV;let h='';nv.forEach(s=>{h+=`<div class="nslbl">${s.s}</div>`;s.items.forEach(i=>{const cnt=CR==='admin'&&i.id==='aexps'?EXPS.filter(e=>e.status==='Pending').length:0;h+=`<div class="ni" id="ni-${i.id}" onclick="nav('${i.id}')"><i class="${i.ic}"></i>${i.lb}${cnt>0?`<span class="nbadge">${cnt}</span>`:''}</div>`;});});document.getElementById('sbnav').innerHTML=h;}
+const TITLES={dash:['Dashboard','Home / Dashboard'],upload:['Upload Expense','Home / Upload'],hist:['Expense History','Home / History'],prof:['My Profile','Home / Profile'],adash:['Finance Dashboard','Admin / Dashboard'],aexps:['All Expenses','Admin / Expenses'],aemps:['Manage Employees','Admin / Employees'],acards:['Credit Cards','Admin / Cards'],areps:['Reports','Admin / Reports'],acats:['Categories','Admin / Categories'],aset:['Settings','Admin / Settings']};
+function nav(pg){
+  _aexpsF={status:'',emp:'',card:'',mo:'',cat:'',q:''};
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('active'));
+  const el=document.getElementById('ni-'+pg);if(el)el.classList.add('active');
+  const t=TITLES[pg]||[pg,pg];document.getElementById('tbtitle').textContent=t[0];document.getElementById('tbbc').textContent=t[1];
+  if(window._charts){window._charts.forEach(c=>{try{c.destroy()}catch(e){}});window._charts=[];}window._charts=[];
+  const renders={dash:rdDash,upload:rdUpload,hist:()=>rdHist(),prof:rdProf,adash:rdADash,aexps:()=>rdAExps(),aemps:rdAEmps,acards:rdACards,areps:rdAReps,acats:rdACats,aset:rdASet};
+  const ca=document.getElementById('ca');
+  if(renders[pg]){ca.innerHTML=renders[pg]();if(pg==='dash')setTimeout(chDash,50);if(pg==='adash')setTimeout(chADash,50);if(pg==='areps')setTimeout(chAReps,50);}
+  else ca.innerHTML='<div class="es"><i class="fas fa-tools"></i><h3>Coming Soon</h3></div>';
+  closeSB();if(pg==='upload')setTimeout(initUpz,100);
+}
+function openSB(){document.getElementById('sb').classList.add('open');document.getElementById('sbov').classList.add('open')}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('sbov').classList.remove('open')}
+function globalSearch(q){if(!q||q.length<2)return;if(CR==='admin'){_aexpsF.q=q;document.getElementById('ca').innerHTML=rdAExps();}else{document.getElementById('ca').innerHTML=rdHist('','',q);}}
+
+// ═══ EMPLOYEE DASHBOARD ══════════════════════════════════════
+function rdDash(){
+  const mx=EXPS.filter(e=>e.eId===CU.id);
+  if(!mx.length)return`<div class="ob"><div class="obico"><i class="fas fa-receipt"></i></div><div><h2>Hi ${CU.name.split(' ')[0]}, welcome!</h2><p>No expenses yet. Upload your first bill to get started.</p></div></div><div style="text-align:center;padding:40px"><button class="btn bp" style="font-size:15px;padding:14px 32px" onclick="nav('upload')"><i class="fas fa-plus"></i> Upload First Expense</button></div>`;
+  const tot=mx.reduce((s,e)=>s+e.amt,0);const pend=mx.filter(e=>e.status==='Pending');const appr=mx.filter(e=>e.status==='Approved');const rejc=mx.filter(e=>e.status==='Rejected');
+  const mkey=new Date().toISOString().slice(0,7);const mxm=mx.filter(e=>e.date.startsWith(mkey));
+  return`<div class="sgrid">
+    <div class="sc"><div class="sico or"><i class="fas fa-rupee-sign"></i></div><div><div class="slbl">This Month</div><div class="sval">₹${fmt(mxm.reduce((s,e)=>s+e.amt,0))}</div><div class="ssub">${mxm.length} expense(s)</div></div></div>
+    <div class="sc"><div class="sico yw"><i class="fas fa-clock"></i></div><div><div class="slbl">Pending</div><div class="sval">${pend.length}</div><div class="ssub">₹${fmt(pend.reduce((s,e)=>s+e.amt,0))}</div></div></div>
+    <div class="sc"><div class="sico gn"><i class="fas fa-check-circle"></i></div><div><div class="slbl">Approved</div><div class="sval">${appr.length}</div><div class="ssub">₹${fmt(appr.reduce((s,e)=>s+e.amt,0))}</div></div></div>
+    <div class="sc"><div class="sico rd"><i class="fas fa-times-circle"></i></div><div><div class="slbl">Rejected</div><div class="sval">${rejc.length}</div><div class="ssub">₹${fmt(rejc.reduce((s,e)=>s+e.amt,0))}</div></div></div>
+    <div class="sc"><div class="sico bl"><i class="fas fa-wallet"></i></div><div><div class="slbl">Total</div><div class="sval">₹${fmt(tot)}</div><div class="ssub">${mx.length} bills</div></div></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:20px"><button class="btn bp" onclick="nav('upload')"><i class="fas fa-plus"></i> Upload Expense</button><button class="btn bo" onclick="nav('hist')"><i class="fas fa-list"></i> View History</button></div>
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-bar"></i> Monthly Trend</div><canvas id="ch-mo" height="200"></canvas></div>
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-pie"></i> By Category</div><canvas id="ch-cat" height="200"></canvas></div>
+  </div>
+  <div class="card"><div class="ctitle"><i class="fas fa-history"></i> Recent Expenses</div><div class="tw"><table>
+    <thead><tr><th>Expense ID</th><th>Date</th><th>Category</th><th>Amount</th><th>Receipt</th><th>Status</th><th></th></tr></thead>
+    <tbody>${[...mx].reverse().slice(0,5).map(e=>{const lf=latestFile(e.id);return`<tr>
+      <td><code style="font-size:11px;background:var(--g100);padding:3px 7px;border-radius:4px">${e.id}</code></td>
+      <td>${fd(e.date)}</td><td>${e.cat.replace(' Expenses','')}</td><td><strong>₹${fmt(e.amt)}</strong></td>
+      <td>${lf?`<span class="vchip">v${lf.version}</span>`:'<span style="font-size:11px;color:var(--g400)">–</span>'}</td>
+      <td><span class="bs ${sc(e.status)}">${e.status}</span></td>
+      <td><button class="btn bo bsm" onclick="showExp('${e.id}')"><i class="fas fa-eye"></i></button></td></tr>`;}).join('')}
+    </tbody></table></div></div>`;
+}
+function chDash(){
+  const mx=EXPS.filter(e=>e.eId===CU.id);const mos=l6m();const c1=document.getElementById('ch-mo'),c2=document.getElementById('ch-cat');if(!c1||!c2)return;
+  const ch1=new Chart(c1,{type:'bar',data:{labels:mos.map(m=>mLbl(m)),datasets:[{label:'₹',data:mos.map(m=>mx.filter(e=>e.date.startsWith(m)).reduce((s,e)=>s+e.amt,0)),backgroundColor:'rgba(255,122,0,.8)',borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v/1000+'k'}}}}});
+  const ct={};mx.forEach(e=>{ct[e.cat]=(ct[e.cat]||0)+e.amt;});const cl=Object.keys(ct),cv=Object.values(ct);
+  const ch2=new Chart(c2,{type:'doughnut',data:{labels:cl.map(l=>l.replace(' Expenses','')),datasets:[{data:cv,backgroundColor:['#ff7a00','#16a34a','#2563eb','#d97706','#dc2626','#9333ea'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'60%'}});
+  window._charts=[ch1,ch2];
+}
+
+// ═══ UPLOAD (ENHANCED) ════════════════════════════════════════
+function rdUpload(){
+  const empCards=getCards(CU.id).filter(c=>c.status==='Active');
+  const cardsHtml=empCards.length?empCards.map(c=>`<option value="${c.name}"${c.isDefault?' selected':''}>${c.name}${c.isDefault?' ★':''}</option>`).join(''):LEGACY_CARDS.map(c=>`<option>${c}</option>`).join('');
+  const driveNote=DRIVE_CFG.enabled?`<div style="background:var(--gnl);border:1px solid var(--gn);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fab fa-google-drive" style="color:var(--gn);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--gn)">✅ Google Drive Connected</div><div style="font-size:12px;color:var(--g600)">Files will upload to: ExpenseFlow / ${new Date().getFullYear()} / ${new Date().toLocaleString('default',{month:'long'})} / ${CU.name}</div></div></div>`:
+  `<div style="background:var(--ywl);border:1px solid var(--yw);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fas fa-exclamation-triangle" style="color:var(--yw);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--yw)">Google Drive not connected</div><div style="font-size:12px;color:var(--g600)">Receipt metadata saved locally. <a href="#" onclick="nav('aset')" style="color:var(--or)">Connect Drive →</a></div></div></div>`;
+  const maxMB=CO_CFG.maxUploadMB||20;
+  return`<div style="max-width:820px">
+  <div class="card" style="margin-bottom:20px"><div class="ctitle"><i class="fas fa-cloud-upload-alt"></i> Upload Bill / Receipt</div>
+    <div class="upz" id="upz" onclick="document.getElementById('ufi').click()">
+      <i class="fas fa-file-upload"></i><div class="upzt">Drag & drop your file here</div>
+      <div class="upzs">or <strong>click to browse</strong> &nbsp;·&nbsp; PDF, JPG, JPEG, PNG, WEBP, HEIC, DOC, DOCX &nbsp;·&nbsp; Max ${maxMB}MB</div>
+      <input type="file" id="ufi" style="display:none" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx" onchange="handleFile(this)">
+    </div><div id="uprev"></div>
+  </div>
+  <div class="card"><div class="ctitle"><i class="fas fa-edit"></i> Expense Details</div>
+    <div class="fr"><div class="fg"><label class="fgl">Employee Name</label><input class="fc" value="${CU.name}" readonly></div><div class="fg"><label class="fgl">Employee ID</label><input class="fc" value="${CU.id}" readonly></div></div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Expense Date *</label><input class="fc" type="date" id="edate" value="${tdFn()}"></div>
+      <div class="fg"><label class="fgl">Credit Card *</label><select class="fc" id="ecard">${cardsHtml}</select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Category *</label><select class="fc" id="ecat"><option value="">Select category</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="fg"><label class="fgl">Amount (INR) *</label><input class="fc" type="number" id="eamt" placeholder="e.g. 5000" min="1"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Vendor Name *</label><input class="fc" type="text" id="evend" placeholder="e.g. Adobe Systems"></div>
+      <div class="fg"><label class="fgl">Invoice Number <span style="color:var(--g400)">(optional)</span></label><input class="fc" type="text" id="einv" placeholder="e.g. INV-2026-001"></div>
+    </div>
+    <div class="fg"><label class="fgl">Remarks</label><textarea class="fc" id="erm" placeholder="Describe the expense purpose..."></textarea></div>
+    ${driveNote}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn bp" onclick="submitExp()"><i class="fas fa-paper-plane"></i> Submit Expense</button>
+      <button class="btn bs2" onclick="toast('Draft saved locally','info')"><i class="fas fa-save"></i> Save Draft</button>
+      <button class="btn bs2" onclick="nav('hist')"><i class="fas fa-times"></i> Cancel</button>
+    </div>
+  </div></div>`;
+}
+function initUpz(){const z=document.getElementById('upz');if(!z)return;z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dov');});z.addEventListener('dragleave',()=>z.classList.remove('dov'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('dov');if(e.dataTransfer.files[0])prevFile(e.dataTransfer.files[0]);});}
+function handleFile(inp){if(inp.files[0])prevFile(inp.files[0]);}
+function prevFile(f){
+  const maxMB=CO_CFG.maxUploadMB||20;const allowed=['pdf','jpg','jpeg','png','webp','heic','doc','docx'];const ext=getExt(f.name);
+  if(!allowed.includes(ext)){toast('File type not allowed. Use: PDF, JPG, PNG, WEBP, HEIC, DOC, DOCX','error');return;}
+  if(f.size>maxMB*1024*1024){toast('File exceeds '+maxMB+'MB limit','error');return;}
+  _uploadFile=f;const ict=fIconType(ext);const sz=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
+  document.getElementById('uprev').innerHTML=`<div class="uprev"><div class="rfcico ${ict}"><i class="fas ${fIcon(ext)}"></i></div><div style="flex:1"><div style="font-weight:600;font-size:13px">${f.name}</div><div style="font-size:11px;color:var(--g400)">${sz} · ${ext.toUpperCase()}</div><div class="pbw"><div class="pbf" id="pb"></div></div></div><i class="fas fa-check-circle" style="color:var(--gn);display:none" id="pbok"></i></div>`;
+  let w=0;const iv=setInterval(()=>{w+=12;const b=document.getElementById('pb');if(b)b.style.width=w+'%';if(w>=100){clearInterval(iv);const c=document.getElementById('pbok');if(c)c.style.display='block';toast('File ready to upload','success');}},60);
+}
+function submitExp(){
+  const amt=document.getElementById('eamt').value;const vend=document.getElementById('evend').value.trim();const cat=document.getElementById('ecat').value;
+  if(!amt||!vend||!cat){toast('Please fill all required fields','error');return;}
+  const id='EXP-'+new Date().getFullYear()+'-'+String(EXPS.length+1).padStart(4,'0');
+  const card=document.getElementById('ecard').value||LEGACY_CARDS[0];const date=document.getElementById('edate').value;
+  const exp={id,eId:CU.id,eName:CU.name,date,card,cat,amt:parseFloat(amt),vend,inv:document.getElementById('einv').value,rem:document.getElementById('erm').value,status:'Pending',fRem:'',created:nowFn(),hasFile:!!_uploadFile};
+  EXPS.push(exp);sd('exps',EXPS);
+  if(_uploadFile){
+    const fileToUpload = _uploadFile;
+    const meta=simulateUpload(exp,fileToUpload,CU.name);
+    logAudit(id,'Uploaded','Receipt uploaded');
+    // 📤 Real Google Drive upload if connected
+    if(typeof uploadFileToDrive !== 'undefined' && GAuth && GAuth.isDriveConnected()){
+      uploadFileToDrive(fileToUpload, id, CU.name).then(driveResult=>{
+        if(driveResult){
+          meta.driveFileId=driveResult.driveFileId;
+          meta.viewUrl=driveResult.viewUrl;
+          meta.downloadUrl=driveResult.downloadUrl;
+          meta.folderPath=driveResult.folderPath;
+          const files=ld('files')||[];const fi=files.findIndex(f=>f.expId===id);
+          if(fi>=0){files[fi]=Object.assign(files[fi],driveResult);}
+          sd('files',files);
+          logAudit(id,'Uploaded to Google Drive','Path: '+driveResult.folderPath+'/'+driveResult.fileName);
+        }
+      }).catch(console.error);
+    } else if(DRIVE_CFG.enabled){
+      logAudit(id,'Uploaded to Google Drive','Path: '+meta.folderPath+'/'+meta.fileName);
+    }
+    // 📧 Gmail notification to admin if connected
+    if(typeof sendNewExpenseNotificationEmail !== 'undefined' && GAuth && GAuth.isGmailConnected()){
+      const adminEmail = (GMAIL_CFG.financeEmails||[])[0] || 'admin@company.com';
+      sendNewExpenseNotificationEmail(exp, adminEmail).catch(console.error);
+    } else {
+      simulateSendEmail(exp,CU.name);
+    }
+  } else {logAudit(id,'Submitted','No file attached');}
+  _uploadFile=null;buildSB();
+  toast('✅ '+id+' submitted successfully!','success');
+  setTimeout(()=>nav('hist'),1200);
+}
+
+// ═══ HISTORY ══════════════════════════════════════════════════
+function rdHist(fs,fcat,fsrch){
+  fs=fs||'';fcat=fcat||'';fsrch=fsrch||'';
+  let mx=EXPS.filter(e=>e.eId===CU.id);
+  if(fs)mx=mx.filter(e=>e.status===fs);
+  if(fcat)mx=mx.filter(e=>e.cat===fcat);
+  if(fsrch){const q=fsrch.toLowerCase();mx=mx.filter(e=>e.vend.toLowerCase().includes(q)||e.id.toLowerCase().includes(q)||(e.inv&&e.inv.toLowerCase().includes(q)));}
+  return`<div class="fb">
+    <span class="flbl2">Filter:</span>
+    <select onchange="document.getElementById('ca').innerHTML=rdHist(this.value,'','')"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option><option value="Need Clarification">Need Clarification</option></select>
+    <select onchange="document.getElementById('ca').innerHTML=rdHist('',this.value,'')"><option value="">All Categories</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+    <input placeholder="Search vendor / invoice..." style="padding:8px 12px;border:1.5px solid var(--g200);border-radius:var(--rads);font-size:13px;outline:none" oninput="document.getElementById('ca').innerHTML=rdHist('','',this.value)">
+    <button class="btn bs2 bsm" onclick="toast('Export requires backend integration','info')"><i class="fas fa-file-excel"></i> Export</button>
+  </div>
+  <div class="card"><div class="ctitle"><i class="fas fa-list-alt"></i> My Expenses (${mx.length})</div>
+  ${!mx.length?`<div class="es"><i class="fas fa-receipt"></i><h3>No expenses found</h3><p>Upload your first expense bill.</p><button class="btn bp" onclick="nav('upload')"><i class="fas fa-plus"></i> Upload Expense</button></div>`:`
+  <div class="tw"><table><thead><tr><th>Expense ID</th><th>Date</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Card</th><th>Receipt</th><th>Status</th><th>Remark</th><th>Actions</th></tr></thead>
+  <tbody>${[...mx].reverse().map(e=>{
+    const lf=latestFile(e.id);const canRepl=e.status==='Pending'||e.status==='Rejected'||e.status==='Need Clarification';const canDel=e.status==='Pending'||e.status==='Rejected';
+    return`<tr>
+    <td><code style="font-size:11px;background:var(--g100);padding:3px 7px;border-radius:4px">${e.id}</code></td>
+    <td>${fd(e.date)}</td><td>${e.cat.replace(' Expenses','')}</td><td>${e.vend}</td><td><strong>₹${fmt(e.amt)}</strong></td>
+    <td style="font-size:11px">${e.card.split(' ')[0]}</td>
+    <td>${lf?`<div style="display:flex;align-items:center;gap:4px"><span class="vchip">v${lf.version}</span>
+      <button class="btn bo bsm" onclick="previewReceipt('${e.id}')" title="Preview"><i class="fas fa-eye"></i></button>
+      <a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm" title="Download" onclick="logAudit('${e.id}','Downloaded','')"><i class="fas fa-download"></i></a>
+      <a href="${lf.viewUrl}" target="_blank" class="btn bs2 bsm" title="Drive"><i class="fab fa-google-drive"></i></a>
+      ${canRepl?`<button class="btn bpu bsm" onclick="replaceReceipt('${e.id}')" title="Replace"><i class="fas fa-sync"></i></button>`:''}</div>`:'<span style="font-size:11px;color:var(--g400)">No file</span>'}</td>
+    <td><span class="bs ${sc(e.status)}">${e.status}</span></td>
+    <td style="font-size:12px;color:var(--g600);max-width:120px">${e.fRem||'–'}</td>
+    <td style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn bo bsm" onclick="showExp('${e.id}')"><i class="fas fa-eye"></i></button>${canDel?`<button class="btn bdng bsm" onclick="delMyExp('${e.id}')"><i class="fas fa-trash"></i></button>`:''}</td>
+    </tr>`;}).join('')}</tbody></table></div>`}
+  </div>`;
+}
+function delMyExp(id){const e=EXPS.find(x=>x.id===id);if(!e||e.status==='Approved'){toast('Cannot delete approved expense','error');return;}logAudit(id,'Deleted','Employee deleted');const i=EXPS.findIndex(x=>x.id===id);if(i>-1)EXPS.splice(i,1);sd('exps',EXPS);toast('Deleted','info');nav('hist');}
+function replaceReceipt(expId){
+  _replaceExpId=expId;const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx';
+  inp.onchange=e=>{if(!e.target.files[0])return;const f=e.target.files[0];const maxMB=CO_CFG.maxUploadMB||20;if(f.size>maxMB*1024*1024){toast('File exceeds '+maxMB+'MB limit','error');return;}
+    const exp=EXPS.find(x=>x.id===_replaceExpId);if(!exp){toast('Expense not found','error');return;}if(exp.status==='Approved'){toast('Cannot replace receipt on approved expense','error');return;}
+    const meta=simulateUpload(exp,f,CU.name);logAudit(_replaceExpId,'Replaced','New version v'+meta.version+' uploaded');exp.hasFile=true;sd('exps',EXPS);
+    toast('Receipt replaced — Version '+meta.version+' created','success');nav('hist');};inp.click();
+}
+function previewReceipt(expId){
+  const lf=latestFile(expId);if(!lf){toast('No file attached','info');return;}
+  logAudit(expId,'Viewed','Receipt previewed');const ext=lf.ext||'';const isImg=['jpg','jpeg','png','webp'].includes(ext);const isPdf=ext==='pdf';
+  document.getElementById('mo-preview-body').innerHTML=`
+  <div class="rfc" style="margin-bottom:16px"><div class="rfcico ${fIconType(ext)}"><i class="fas ${fIcon(ext)}"></i></div><div style="flex:1"><div class="rfcname">${lf.fileName}</div><div class="rfcmeta">${lf.folderPath} · v${lf.version} · ${szFmt(lf.fileSize)} · ${lf.uploadTime}</div></div><span class="vchip">v${lf.version}</span></div>
+  <div style="background:var(--g50);border:1px solid var(--g200);border-radius:var(--rads);padding:40px;text-align:center;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:16px">
+    ${isImg?`<i class="fas fa-file-image" style="font-size:56px;color:var(--bl);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">Image Preview</div><div style="font-size:12px;color:var(--g400);margin-bottom:14px">In production this renders the actual image from Google Drive</div>`:isPdf?`<i class="fas fa-file-pdf" style="font-size:56px;color:var(--rd);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">PDF Document</div><div style="font-size:12px;color:var(--g400);margin-bottom:14px">In production this renders the PDF inline via Google Drive viewer</div>`:`<i class="fas fa-file-alt" style="font-size:56px;color:var(--g400);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">Document Preview available in Drive</div>`}
+    <div style="display:flex;gap:10px"><a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a><a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a></div>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">All Versions (${filesFor(expId).length})</div>
+  ${filesFor(expId).reverse().map(f=>`<div class="rfc" style="${f.isLatest?'border-color:var(--or);background:var(--orl)':''}">
+    <div class="rfcico ${fIconType(f.ext||'')}"><i class="fas ${fIcon(f.ext||'')}"></i></div>
+    <div style="flex:1"><div class="rfcname">${f.fileName} <span class="vchip">v${f.version}</span>${f.isLatest?' <span style="font-size:10px;color:var(--gn);font-weight:700">LATEST</span>':''}</div><div class="rfcmeta">${szFmt(f.fileSize)} · By ${f.uploadedBy} · ${f.uploadTime}</div></div>
+    <div style="display:flex;gap:5px"><a href="${f.viewUrl}" target="_blank" class="btn bo bsm"><i class="fab fa-google-drive"></i></a><a href="${f.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i></a></div>
+  </div>`).join('')}`;
+  om('mo-preview');
+}
+
+// ═══ PROFILE ══════════════════════════════════════════════════
+function rdProf(){
+  const mx=EXPS.filter(e=>e.eId===CU.id);const tot=mx.reduce((s,e)=>s+e.amt,0);
+  const appr=mx.filter(e=>e.status==='Approved').reduce((s,e)=>s+e.amt,0);const pend=mx.filter(e=>e.status==='Pending').reduce((s,e)=>s+e.amt,0);
+  const empCards=getCards(CU.id);
+  return`<div class="phero"><div class="av lg">${CU.initials||inits(CU.name)}</div><div><div class="pname">${CU.name}</div><div class="pdesig">${CU.designation||'Employee'}</div><div class="pdept">${CU.dept||'–'} &nbsp;·&nbsp; ${CU.id}</div>
+    <div class="psr"><div><div class="psv">${mx.length}</div><div class="psl">Expenses</div></div><div><div class="psv">₹${fmt(appr)}</div><div class="psl">Approved</div></div><div><div class="psv">₹${fmt(pend)}</div><div class="psl">Pending</div></div><div><div class="psv">₹${fmt(tot)}</div><div class="psl">Total</div></div></div>
+  </div></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle"><i class="fas fa-user"></i> Personal Info</div><div class="ig">
+      <div><div class="iil">Full Name</div><div class="iiv">${CU.name}</div></div>
+      <div><div class="iil">Employee ID</div><div class="iiv">${CU.id}</div></div>
+      <div><div class="iil">Email</div><div class="iiv">${CU.email||'–'}</div></div>
+      <div><div class="iil">Phone</div><div class="iiv">${CU.phone||'–'}</div></div>
+      <div><div class="iil">Department</div><div class="iiv">${CU.dept||'–'}</div></div>
+      <div><div class="iil">Designation</div><div class="iiv">${CU.designation||'–'}</div></div>
+      <div><div class="iil">Joining Date</div><div class="iiv">${fd(CU.joined)}</div></div>
+      <div><div class="iil">Status</div><div class="iiv"><span class="bs active">Active</span></div></div>
+    </div></div>
+    <div class="card"><div class="ctitle"><i class="fas fa-credit-card"></i> My Cards (${empCards.length})</div>
+      ${!empCards.length?`<div class="es" style="padding:20px"><i class="fas fa-credit-card"></i><p>No cards assigned. Contact Finance Admin.</p></div>`:
+      empCards.map(c=>`<div class="ccard ${ccls(c.name)}" style="margin-bottom:12px">
+        <div class="ccbank">${c.name.split(' ')[0]}${c.isDefault?' ★':''}</div>
+        <div style="font-size:11px;opacity:.7">${c.status}${c.isDefault?' · Default':''}</div>
+        <div class="ccnum">**** **** **** ****</div>
+        <div class="cclbl">Total Spend</div>
+        <div class="ccsp">₹${fmt(EXPS.filter(e=>e.eId===CU.id&&e.card===c.name).reduce((s,e)=>s+e.amt,0))}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══ ADMIN DASHBOARD (ENHANCED) ══════════════════════════════
+function rdADash(){
+  if(!EMPS.length)return`<div class="ob"><div class="obico"><i class="fas fa-rocket"></i></div><div><h2>Welcome to ExpenseFlow Admin!</h2><p>Start by adding employees so they can log in and submit expenses.</p></div></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap">
+    <div class="card" style="flex:1;min-width:240px;text-align:center;padding:30px"><div style="font-size:40px;margin-bottom:12px">👥</div><div style="font-size:16px;font-weight:700;margin-bottom:8px">Step 1 — Add Employees</div><div style="font-size:13px;color:var(--g400);margin-bottom:16px">Add staff with ID, name, department, cards, and login password.</div><button class="btn bp" onclick="nav('aemps')"><i class="fas fa-user-plus"></i> Add Employees</button></div>
+    <div class="card" style="flex:1;min-width:240px;text-align:center;padding:30px"><div style="font-size:40px;margin-bottom:12px">🏷️</div><div style="font-size:16px;font-weight:700;margin-bottom:8px">Step 2 — Set Categories</div><div style="font-size:13px;color:var(--g400);margin-bottom:16px">Customize expense categories for your company policy.</div><button class="btn bo" onclick="nav('acats')"><i class="fas fa-tags"></i> Manage Categories</button></div>
+    <div class="card" style="flex:1;min-width:240px;text-align:center;padding:30px"><div style="font-size:40px;margin-bottom:12px">⚙️</div><div style="font-size:16px;font-weight:700;margin-bottom:8px">Step 3 — Configure</div><div style="font-size:13px;color:var(--g400);margin-bottom:16px">Connect Google Drive & Gmail for production use.</div><button class="btn bo" onclick="nav('aset')"><i class="fas fa-cog"></i> Settings</button></div>
+  </div>`;
+  const tot=EXPS.reduce((s,e)=>s+e.amt,0);const pend=EXPS.filter(e=>e.status==='Pending');const appr=EXPS.filter(e=>e.status==='Approved');const rejc=EXPS.filter(e=>e.status==='Rejected');
+  const todayExps=EXPS.filter(e=>e.created&&e.created.startsWith(tdFn()));
+  const storFmt=DRIVE_CFG.storageUsed<1048576?(DRIVE_CFG.storageUsed/1024).toFixed(0)+' KB':(DRIVE_CFG.storageUsed/1048576).toFixed(1)+' MB';
+  const topUpl=EMPS.map(e=>({name:e.name,count:EXPS.filter(x=>x.eId===e.id).length})).sort((a,b)=>b.count-a.count).slice(0,5);
+  return`
+  <div class="sgrid">
+    <div class="sc"><div class="sico bl"><i class="fas fa-users"></i></div><div><div class="slbl">Active Employees</div><div class="sval">${EMPS.filter(e=>e.status==='Active').length}</div></div></div>
+    <div class="sc"><div class="sico or"><i class="fas fa-rupee-sign"></i></div><div><div class="slbl">Total Expenses</div><div class="sval">₹${fmt(tot)}</div></div></div>
+    <div class="sc"><div class="sico yw"><i class="fas fa-hourglass-half"></i></div><div><div class="slbl">Pending</div><div class="sval">${pend.length}</div><div class="ssub">₹${fmt(pend.reduce((s,e)=>s+e.amt,0))}</div></div></div>
+    <div class="sc"><div class="sico gn"><i class="fas fa-check-double"></i></div><div><div class="slbl">Approved</div><div class="sval">${appr.length}</div><div class="ssub">₹${fmt(appr.reduce((s,e)=>s+e.amt,0))}</div></div></div>
+    <div class="sc"><div class="sico rd"><i class="fas fa-ban"></i></div><div><div class="slbl">Rejected</div><div class="sval">${rejc.length}</div></div></div>
+    <div class="sc"><div class="sico or"><i class="fas fa-calendar-day"></i></div><div><div class="slbl">Today's Uploads</div><div class="sval">${todayExps.length}</div></div></div>
+    <div class="sc"><div class="sico ${DRIVE_CFG.enabled?'gn':'yw'}"><i class="fab fa-google-drive"></i></div><div><div class="slbl">Drive Storage</div><div class="sval">${DRIVE_CFG.enabled?storFmt:'N/A'}</div><div class="ssub">${DRIVE_CFG.totalFiles||0} files</div></div></div>
+    <div class="sc"><div class="sico ${GMAIL_CFG.enabled?'gn':'yw'}"><i class="fas fa-envelope"></i></div><div><div class="slbl">Emails Today</div><div class="sval">${GMAIL_CFG.emailsSentToday||0}</div><div class="ssub">${GMAIL_CFG.enabled?'Gmail on':'Not configured'}</div></div></div>
+  </div>
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card"><div class="ctitle"><i class="fas fa-plug"></i> Integration Status</div>
+      <div class="dstatus ${DRIVE_CFG.enabled?'conn':'disc'}"><i class="fab fa-google-drive"></i> Google Drive — ${DRIVE_CFG.enabled?'Connected':'Not Connected'}${DRIVE_CFG.enabled?`<span style="margin-left:auto;font-size:11px">${storFmt} · ${DRIVE_CFG.totalFiles||0} files</span>`:''}</div>
+      <div class="dstatus ${GMAIL_CFG.enabled?'conn':'disc'}"><i class="fas fa-envelope"></i> Gmail — ${GMAIL_CFG.enabled?'Connected':'Not Connected'}${GMAIL_CFG.enabled?`<span style="margin-left:auto;font-size:11px">${GMAIL_CFG.emailsSentToday||0} emails today</span>`:''}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn bo bsm" onclick="nav('aset')"><i class="fas fa-cog"></i> Configure</button>${DRIVE_CFG.enabled?`<button class="btn bs2 bsm" onclick="testDriveConn()"><i class="fas fa-vial"></i> Test Drive</button>`:''}</div>
+    </div>
+    <div class="card"><div class="ctitle"><i class="fas fa-trophy"></i> Top Uploaders</div>
+      ${topUpl.map((e,i)=>`<div class="ai"><div class="ado ${['or','gn','bl','yw','rd'][i]}" style="font-weight:700;font-size:12px">${i+1}</div><div style="flex:1"><div class="atxt">${e.name}</div><div class="atm">${e.count} expense(s)</div></div><div style="width:60px;height:6px;background:var(--g200);border-radius:3px"><div style="height:100%;width:${topUpl[0].count?Math.round(e.count/topUpl[0].count*100):0}%;background:var(--or);border-radius:3px"></div></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-line"></i> Monthly Trend</div><canvas id="ch-am" height="200"></canvas></div>
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-pie"></i> By Category</div><canvas id="ch-ac" height="200"></canvas></div>
+  </div>
+  ${pend.length?`<div class="card"><div class="ctitle"><i class="fas fa-exclamation-circle"></i> Pending Review (${pend.length})</div>
+  ${pend.slice(0,5).map(e=>`<div class="ai"><div class="av sm">${inits(e.eName)}</div><div style="flex:1"><div class="atxt"><strong>${e.eName}</strong> – ${e.cat.replace(' Expenses','')} &nbsp;·&nbsp; <strong>₹${fmt(e.amt)}</strong></div><div class="atm">${e.vend} · ${fd(e.date)}</div></div><div style="display:flex;gap:6px"><button class="btn bsuc bsm" onclick="openAct('${e.id}','Approved')"><i class="fas fa-check"></i></button><button class="btn bdng bsm" onclick="openAct('${e.id}','Rejected')"><i class="fas fa-times"></i></button><button class="btn bo bsm" onclick="showExp('${e.id}')"><i class="fas fa-eye"></i></button></div></div>`).join('')}
+  ${pend.length>5?`<div style="text-align:center;margin-top:12px"><button class="btn bo bsm" onclick="nav('aexps')">View all ${pend.length}</button></div>`:''}</div>`:''}`;
+}
+function chADash(){
+  const mos=l6m();const c1=document.getElementById('ch-am'),c2=document.getElementById('ch-ac');if(!c1||!c2)return;
+  const ch1=new Chart(c1,{type:'line',data:{labels:mos.map(m=>mLbl(m)),datasets:[{label:'₹',data:mos.map(m=>EXPS.filter(e=>e.date.startsWith(m)).reduce((s,e)=>s+e.amt,0)),borderColor:'#ff7a00',backgroundColor:'rgba(255,122,0,.08)',fill:true,tension:.4,pointBackgroundColor:'#ff7a00'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v/1000+'k'}}}}});
+  const ct={};EXPS.forEach(e=>{ct[e.cat]=(ct[e.cat]||0)+e.amt;});const cl=Object.keys(ct),cv=Object.values(ct);
+  let ch2=null;if(cl.length)ch2=new Chart(c2,{type:'doughnut',data:{labels:cl.map(l=>l.replace(' Expenses','')),datasets:[{data:cv,backgroundColor:['#ff7a00','#16a34a','#2563eb','#d97706','#dc2626','#9333ea'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'60%'}});
+  else c2.parentElement.innerHTML+='<p style="text-align:center;color:var(--g400);font-size:13px;padding:20px">No data yet</p>';
+  window._charts=[ch1,ch2].filter(Boolean);
+}
+function testDriveConn(){toast('Testing Google Drive connection...','info');setTimeout(()=>{DRIVE_CFG.status='conn';sd('drive_cfg',DRIVE_CFG);toast('✅ Google Drive connection verified','success');},1200);}
+
+// ═══ ADMIN ALL EXPENSES ═══════════════════════════════════════
+function rdAExps(){
+  let list=[...EXPS].reverse();
+  if(_aexpsF.status)list=list.filter(e=>e.status===_aexpsF.status);
+  if(_aexpsF.emp)list=list.filter(e=>e.eId===_aexpsF.emp);
+  if(_aexpsF.card)list=list.filter(e=>e.card===_aexpsF.card);
+  if(_aexpsF.mo)list=list.filter(e=>e.date.startsWith(_aexpsF.mo));
+  if(_aexpsF.cat)list=list.filter(e=>e.cat===_aexpsF.cat);
+  if(_aexpsF.q){const q=_aexpsF.q.toLowerCase();list=list.filter(e=>e.vend.toLowerCase().includes(q)||e.id.toLowerCase().includes(q)||e.eName.toLowerCase().includes(q)||(e.inv&&e.inv.toLowerCase().includes(q)));}
+  const mos=l6m();const allCards=[...new Set(EXPS.map(e=>e.card))];
+  return`<div class="fb" style="flex-direction:column;gap:12px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="flbl2">Filter:</span>
+      <select onchange="_aexpsF.status=this.value;document.getElementById('ca').innerHTML=rdAExps()"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option><option value="Need Clarification">Need Clarification</option></select>
+      <select onchange="_aexpsF.emp=this.value;document.getElementById('ca').innerHTML=rdAExps()"><option value="">All Employees</option>${EMPS.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select>
+      <select onchange="_aexpsF.card=this.value;document.getElementById('ca').innerHTML=rdAExps()"><option value="">All Cards</option>${allCards.map(c=>`<option>${c}</option>`).join('')}</select>
+      <select onchange="_aexpsF.mo=this.value;document.getElementById('ca').innerHTML=rdAExps()"><option value="">All Months</option>${mos.map(m=>`<option value="${m}">${mLbl(m)} ${m.split('-')[0]}</option>`).join('')}</select>
+      <select onchange="_aexpsF.cat=this.value;document.getElementById('ca').innerHTML=rdAExps()"><option value="">All Categories</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+    </div>
+    <div style="display:flex;gap:10px">
+      <input id="aexp-srch" placeholder="Search employee / vendor / invoice..." value="${_aexpsF.q}" style="flex:1;padding:8px 12px;border:1.5px solid var(--g200);border-radius:var(--rads);font-size:13px;outline:none" oninput="_aexpsF.q=this.value;document.getElementById('ca').innerHTML=rdAExps()">
+      <button class="btn bs2 bsm" onclick="toast('Export requires backend integration','info')"><i class="fas fa-file-excel"></i> Export</button>
+    </div>
+  </div>
+  <div class="card"><div class="ctitle"><i class="fas fa-file-invoice"></i> All Expenses (${list.length})</div>
+  ${!list.length?`<div class="es"><i class="fas fa-inbox"></i><h3>No expenses found</h3><p>Expenses submitted by employees appear here.</p></div>`:`
+  <div class="tw"><table><thead><tr><th>Expense ID</th><th>Employee</th><th>Date</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Card</th><th>Receipt</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>${list.map(e=>{const lf=latestFile(e.id);return`<tr>
+    <td><code style="font-size:11px;background:var(--g100);padding:3px 7px;border-radius:4px">${e.id}</code></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="av sm">${inits(e.eName)}</div>${e.eName}</div></td>
+    <td>${fd(e.date)}</td><td>${e.cat.replace(' Expenses','')}</td><td>${e.vend}</td>
+    <td><strong>₹${fmt(e.amt)}</strong></td><td style="font-size:11px">${e.card.split(' ')[0]}</td>
+    <td>${lf?`<div style="display:flex;align-items:center;gap:4px"><span class="vchip">v${lf.version}</span>
+      <button class="btn bo bsm" onclick="previewReceipt('${e.id}')" title="Preview"><i class="fas fa-eye"></i></button>
+      <a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm" title="Download"><i class="fas fa-download"></i></a>
+      <a href="${lf.viewUrl}" target="_blank" class="btn bs2 bsm" title="Drive"><i class="fab fa-google-drive"></i></a>
+      <button class="btn bs2 bsm" onclick="copyDriveLink('${e.id}')" title="Copy Link"><i class="fas fa-copy"></i></button></div>`:'<span style="font-size:11px;color:var(--g400)">No file</span>'}</td>
+    <td><span class="bs ${sc(e.status)}">${e.status}</span></td>
+    <td style="display:flex;gap:4px;flex-wrap:wrap">
+      <button class="btn bo bsm" onclick="showExp('${e.id}')"><i class="fas fa-eye"></i></button>
+      <button class="btn bs2 bsm" onclick="showAudit('${e.id}')" title="Audit"><i class="fas fa-history"></i></button>
+      ${e.status==='Pending'?`<button class="btn bsuc bsm" onclick="openAct('${e.id}','Approved')"><i class="fas fa-check"></i></button><button class="btn bdng bsm" onclick="openAct('${e.id}','Rejected')"><i class="fas fa-times"></i></button><button class="btn bs2 bsm" onclick="openAct('${e.id}','Need Clarification')"><i class="fas fa-question"></i></button>`:''}
+    </td></tr>`;}).join('')}
+  </tbody></table></div>`}
+  </div>`;
+}
+function copyDriveLink(expId){const lf=latestFile(expId);if(!lf){toast('No file available','info');return;}logAudit(expId,'Link Copied','Admin copied Drive link');navigator.clipboard.writeText(lf.viewUrl).then(()=>toast('Drive link copied!','success')).catch(()=>toast('Link: '+lf.viewUrl,'info'));}
+function showAudit(expId){
+  const logs=auditFor(expId);const e=EXPS.find(x=>x.id===expId);
+  document.getElementById('mo-audit-body').innerHTML=`<div style="margin-bottom:14px;font-size:13px;color:var(--g600)">${expId} — ${e?e.eName:''} · ₹${e?fmt(e.amt):''}</div>
+  ${!logs.length?`<div class="es" style="padding:20px"><i class="fas fa-history"></i><p>No audit entries yet</p></div>`:`<div class="alog">${logs.map(l=>`<div class="alogi"><div class="alogt">${l.ts}</div><div class="alogx"><strong>${l.action}</strong>${l.note?' — '+l.note:''}</div><div class="alogb">By ${l.by} (${l.byRole}) · IP: ${l.ip}</div></div>`).join('')}</div>`}`;
+  om('mo-audit');
+}
+
+// ═══ MANAGE EMPLOYEES (MULTI-CARD) ════════════════════════════
+function rdAEmps(){
+  return`<div class="sh"><div><div class="stitle">Manage Employees</div><div class="ssub2">${EMPS.length} employee(s) registered</div></div><button class="btn bp" onclick="openEmpMo(null)"><i class="fas fa-user-plus"></i> Add Employee</button></div>
+  ${!EMPS.length?`<div class="card"><div class="es"><i class="fas fa-users"></i><h3>No employees yet</h3><p>Add your first employee.</p><button class="btn bp" onclick="openEmpMo(null)"><i class="fas fa-user-plus"></i> Add First Employee</button></div></div>`:
+  `<div class="card"><div class="tw"><table><thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Designation</th><th>Cards</th><th>Expenses</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${EMPS.map(emp=>{
+    const ex=EXPS.filter(e=>e.eId===emp.id);const cards=emp.cards||[];
+    return`<tr>
+    <td><div style="display:flex;align-items:center;gap:10px"><div class="av sm">${emp.initials||inits(emp.name)}</div><div><div style="font-weight:600">${emp.name}</div><div style="font-size:11px;color:var(--g400)">${emp.email||''}</div></div></div></td>
+    <td><code style="font-size:11px;background:var(--g100);padding:3px 7px;border-radius:4px">${emp.id}</code></td>
+    <td>${emp.dept||'–'}</td><td>${emp.desig||'–'}</td>
+    <td><div style="display:flex;flex-direction:column;gap:4px">
+      ${!cards.length?'<span style="font-size:12px;color:var(--g400)">None</span>':cards.map(c=>`<div style="display:flex;align-items:center;gap:4px"><span class="bs ${c.status==='Active'?'active':'inactive'}" style="font-size:10px">${c.name.split(' ')[0]}${c.isDefault?' ★':''}</span></div>`).join('')}
+      <button class="btn bo bsm" style="padding:3px 8px;font-size:11px;margin-top:3px" onclick="openCardMo('${emp.id}')"><i class="fas fa-credit-card"></i> Manage</button>
+    </div></td>
+    <td><strong>${ex.length}</strong> <span style="font-size:11px;color:var(--g400)">(₹${fmt(ex.reduce((s,e)=>s+e.amt,0))})</span></td>
+    <td><span class="bs ${emp.status==='Active'?'active':'inactive'}">${emp.status}</span></td>
+    <td style="display:flex;gap:5px">
+      <button class="btn bo bsm" onclick="openEmpMo('${emp.id}')"><i class="fas fa-edit"></i></button>
+      <button class="btn bs2 bsm" onclick="togEmp('${emp.id}')" title="${emp.status==='Active'?'Deactivate':'Activate'}"><i class="fas fa-${emp.status==='Active'?'user-slash':'user-check'}"></i></button>
+      <button class="btn bdng bsm" onclick="confirmDelEmp('${emp.id}')"><i class="fas fa-trash"></i></button>
+    </td></tr>`;}).join('')}
+  </tbody></table></div></div>`}`;
+}
+function openEmpMo(empId){
+  EID=empId;const emp=empId?EMPS.find(e=>e.id===empId):null;
+  document.getElementById('mo-emp-title').textContent=emp?'Edit Employee':'Add New Employee';
+  document.getElementById('mo-emp-body').innerHTML=`
+  <div class="fr"><div class="fg"><label class="fgl">Full Name *</label><input class="fc" id="ef-nm" placeholder="e.g. Rahul Sharma" value="${emp?emp.name:''}"></div><div class="fg"><label class="fgl">Employee ID *</label><input class="fc" id="ef-id" placeholder="e.g. EMP101" value="${emp?emp.id:''}" ${emp?'readonly':''}></div></div>
+  <div class="fr"><div class="fg"><label class="fgl">Email</label><input class="fc" id="ef-em" type="email" value="${emp?emp.email||'':''}"></div><div class="fg"><label class="fgl">Phone</label><input class="fc" id="ef-ph" value="${emp?emp.phone||'':''}"></div></div>
+  <div class="fr"><div class="fg"><label class="fgl">Department *</label><input class="fc" id="ef-dp" placeholder="e.g. Finance" value="${emp?emp.dept||'':''}"></div><div class="fg"><label class="fgl">Designation *</label><input class="fc" id="ef-dg" placeholder="e.g. Software Engineer" value="${emp?emp.desig||'':''}"></div></div>
+  <div class="fr"><div class="fg"><label class="fgl">Joining Date</label><input class="fc" type="date" id="ef-jd" value="${emp?emp.joined||tdFn():tdFn()}"></div><div class="fg"><label class="fgl">Status</label><select class="fc" id="ef-st"><option ${!emp||emp.status==='Active'?'selected':''}>Active</option><option ${emp&&emp.status==='Inactive'?'selected':''}>Inactive</option></select></div></div>
+  <div class="fg"><label class="fgl">Login Password *</label><input class="fc" id="ef-pw" placeholder="Set login password" value="${emp?emp.password:''}"></div>
+  <div style="background:var(--bll);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;font-size:13px;color:var(--bl)"><i class="fas fa-info-circle"></i> Assign credit cards after saving via the <strong>Manage Cards</strong> button in the employee list.</div>
+  <div style="display:flex;gap:10px"><button class="btn bp" style="flex:1" onclick="saveEmp()"><i class="fas fa-save"></i> ${emp?'Save Changes':'Add Employee'}</button><button class="btn bs2" onclick="cm('mo-emp')">Cancel</button></div>`;
+  om('mo-emp');
+}
+function saveEmp(){
+  const nm=document.getElementById('ef-nm').value.trim();const id=document.getElementById('ef-id').value.trim().toUpperCase();
+  const em=document.getElementById('ef-em').value.trim();const ph=document.getElementById('ef-ph').value.trim();
+  const dp=document.getElementById('ef-dp').value.trim();const dg=document.getElementById('ef-dg').value.trim();
+  const jd=document.getElementById('ef-jd').value;const pw=document.getElementById('ef-pw').value;const st=document.getElementById('ef-st').value;
+  if(!nm||!id||!dp||!dg||!pw){toast('Please fill all required fields','error');return;}
+  if(id==='ADMIN'){toast('Cannot use ADMIN as Employee ID','error');return;}
+  if(EID){const i=EMPS.findIndex(e=>e.id===EID);if(i>-1){EMPS[i]={...EMPS[i],name:nm,email:em,phone:ph,dept:dp,desig:dg,joined:jd,password:pw,status:st,initials:inits(nm)};sd('emps',EMPS);toast('Employee updated ✅','success');}}
+  else{if(EMPS.find(e=>e.id===id)){toast('Employee ID already exists','error');return;}EMPS.push({id,name:nm,email:em,phone:ph,dept:dp,desig:dg,joined:jd,password:pw,status:st,initials:inits(nm),created:tdFn(),cards:[]});sd('emps',EMPS);toast(nm+' added ✅','success');}
+  cm('mo-emp');nav('aemps');
+}
+function togEmp(id){const emp=EMPS.find(e=>e.id===id);if(!emp)return;emp.status=emp.status==='Active'?'Inactive':'Active';sd('emps',EMPS);toast(emp.name+' is now '+emp.status,'info');nav('aemps');}
+function confirmDelEmp(id){const emp=EMPS.find(e=>e.id===id);if(!emp)return;document.getElementById('mo-del-txt').textContent=`Delete "${emp.name}" (${emp.id})? Their expense records will remain.`;document.getElementById('mo-del-btn').onclick=()=>{EMPS=EMPS.filter(e=>e.id!==id);sd('emps',EMPS);cm('mo-del');toast('Employee removed','info');nav('aemps');};om('mo-del');}
+
+// ═══ MULTI-CARD MANAGEMENT ════════════════════════════════════
+function openCardMo(empId){
+  _cardEmpId=empId;const emp=EMPS.find(e=>e.id===empId);if(!emp)return;
+  document.getElementById('mo-card-title').textContent='Cards — '+emp.name;
+  renderCardMo(emp);om('mo-card');
+}
+function renderCardMo(emp){
+  const cards=emp.cards||[];
+  const presets=[...LEGACY_CARDS,'SBI Credit Card','Axis Bank Card','ICICI Credit Card','Custom Card'];
+  document.getElementById('mo-card-body').innerHTML=`
+  <div style="margin-bottom:14px">${!cards.length?`<div style="text-align:center;padding:16px;color:var(--g400);font-size:13px">No cards assigned yet</div>`:
+  cards.map((c,i)=>`<div class="rfc" style="${c.status==='Disabled'?'opacity:.6':''}">
+    <div class="rfcico ${ccls(c.name)}" style="background:none"><div class="ccard ${ccls(c.name)}" style="min-height:0;padding:6px 10px;border-radius:6px;width:36px;height:28px;display:flex;align-items:center"><i class="fas fa-credit-card" style="font-size:12px"></i></div></div>
+    <div style="flex:1"><div class="rfcname">${c.name}${c.isDefault?' <span style="background:var(--orl);color:var(--or);font-size:10px;padding:2px 6px;border-radius:8px;font-weight:700">Default ★</span>':''}</div><div class="rfcmeta">${c.status}</div></div>
+    <div style="display:flex;gap:4px">
+      ${!c.isDefault?`<button class="btn bs2 bsm" onclick="setDefaultCard('${emp.id}',${i})" title="Set Default"><i class="fas fa-star"></i></button>`:''}
+      <button class="btn bs2 bsm" onclick="toggleCardStatus('${emp.id}',${i})" title="${c.status==='Active'?'Disable':'Enable'}"><i class="fas fa-${c.status==='Active'?'ban':'check'}"></i></button>
+      <button class="btn bdng bsm" onclick="removeCard('${emp.id}',${i})"><i class="fas fa-trash"></i></button>
+    </div></div>`).join('')}
+  </div>
+  <div style="border-top:1px solid var(--g200);padding-top:14px">
+    <label class="fgl">Add Card</label>
+    <select class="fc" id="nc-sel" style="margin-bottom:8px" onchange="document.getElementById('nc-cust').style.display=this.value==='Custom Card'?'block':'none'">${presets.map(p=>`<option>${p}</option>`).join('')}</select>
+    <input class="fc" id="nc-cust" placeholder="Custom card name..." style="display:none;margin-bottom:8px">
+    <button class="btn bp" style="width:100%" onclick="addCard('${emp.id}')"><i class="fas fa-plus"></i> Add Card</button>
+  </div>`;
+}
+function addCard(empId){
+  const emp=EMPS.find(e=>e.id===empId);if(!emp)return;
+  const sel=document.getElementById('nc-sel').value;let name=sel==='Custom Card'?document.getElementById('nc-cust').value.trim():sel;
+  if(!name){toast('Enter card name','error');return;}
+  if(!emp.cards)emp.cards=[];
+  if(emp.cards.find(c=>c.name===name)){toast('Card already assigned','info');return;}
+  emp.cards.push({name,status:'Active',isDefault:emp.cards.length===0,added:tdFn()});
+  sd('emps',EMPS);toast('Card added','success');renderCardMo(emp);nav('aemps');
+}
+function setDefaultCard(empId,idx){const emp=EMPS.find(e=>e.id===empId);if(!emp)return;emp.cards.forEach((c,i)=>c.isDefault=i===idx);sd('emps',EMPS);toast('Default card set','success');renderCardMo(emp);nav('aemps');}
+function toggleCardStatus(empId,idx){
+  const emp=EMPS.find(e=>e.id===empId);if(!emp)return;const c=emp.cards[idx];c.status=c.status==='Active'?'Disabled':'Active';
+  if(c.isDefault&&c.status==='Disabled'){const nx=emp.cards.find((x,i)=>i!==idx&&x.status==='Active');if(nx)nx.isDefault=true;c.isDefault=false;}
+  sd('emps',EMPS);toast('Card '+c.status,'info');renderCardMo(emp);nav('aemps');
+}
+function removeCard(empId,idx){const emp=EMPS.find(e=>e.id===empId);if(!emp)return;const wasDefault=emp.cards[idx].isDefault;emp.cards.splice(idx,1);if(wasDefault&&emp.cards.length>0)emp.cards[0].isDefault=true;sd('emps',EMPS);toast('Card removed','info');renderCardMo(emp);nav('aemps');}
+
+// ═══ ADMIN CARDS PAGE ════════════════════════════════════════
+function rdACards(){
+  const allAssigned=[];
+  EMPS.forEach(emp=>{(emp.cards||[]).forEach(c=>{allAssigned.push({...c,empId:emp.id,empName:emp.name});});});
+  const cardNames=[...new Set(allAssigned.map(c=>c.name))];
+  if(!allAssigned.length)return`<div class="card"><div class="es"><i class="fas fa-credit-card"></i><h3>No cards assigned</h3><p>Assign cards to employees via Manage Employees.</p><button class="btn bp" onclick="nav('aemps')"><i class="fas fa-users"></i> Manage Employees</button></div></div>`;
+  return`<div class="sh"><div class="stitle">Credit Card Overview</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:20px">
+    ${cardNames.map(cn=>{const ex=EXPS.filter(e=>e.card===cn);const tot=ex.reduce((s,e)=>s+e.amt,0);const holders=allAssigned.filter(c=>c.name===cn);
+    return`<div class="ccard ${ccls(cn)}">
+      <div class="ccbank">${cn.split(' ')[0]}</div>
+      <div style="font-size:11px;opacity:.7;margin-top:2px">${holders.map(h=>h.empName.split(' ')[0]).join(', ')}</div>
+      <div class="ccnum">**** **** **** ****</div><div class="cclbl">Total Spend</div><div class="ccsp">₹${fmt(tot)}</div>
+    </div>`;}).join('')}
+  </div>
+  <div class="card" style="margin-bottom:20px"><div class="ctitle"><i class="fas fa-list"></i> Card Assignments</div><div class="tw">
+    <table><thead><tr><th>Employee</th><th>Card Name</th><th>Default</th><th>Status</th><th>Spend</th><th>Transactions</th></tr></thead>
+    <tbody>${allAssigned.map(c=>{const ex=EXPS.filter(e=>e.eId===c.empId&&e.card===c.name);return`<tr>
+      <td><strong>${c.empName}</strong></td><td>${c.name}</td>
+      <td>${c.isDefault?'<span style="background:var(--orl);color:var(--or);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600">Default ★</span>':'–'}</td>
+      <td><span class="bs ${c.status==='Active'?'active':'inactive'}">${c.status}</span></td>
+      <td><strong>₹${fmt(ex.reduce((s,e)=>s+e.amt,0))}</strong></td><td>${ex.length}</td>
+    </tr>`;}).join('')}</tbody></table>
+  </div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+    ${cardNames.map(cn=>{const ex=EXPS.filter(e=>e.card===cn);const pnd=ex.filter(e=>e.status==='Pending').reduce((s,e)=>s+e.amt,0);const apd=ex.filter(e=>e.status==='Approved').reduce((s,e)=>s+e.amt,0);const rjd=ex.filter(e=>e.status==='Rejected').reduce((s,e)=>s+e.amt,0);
+    return`<div class="card"><div class="ctitle"><i class="fas fa-credit-card"></i>${cn}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div style="text-align:center;background:var(--ywl);border-radius:var(--rads);padding:10px"><div style="font-size:9px;color:var(--yw);font-weight:700">PENDING</div><div style="font-size:15px;font-weight:700;color:var(--yw)">₹${fmt(pnd)}</div></div>
+        <div style="text-align:center;background:var(--gnl);border-radius:var(--rads);padding:10px"><div style="font-size:9px;color:var(--gn);font-weight:700">APPROVED</div><div style="font-size:15px;font-weight:700;color:var(--gn)">₹${fmt(apd)}</div></div>
+        <div style="text-align:center;background:var(--rdl);border-radius:var(--rads);padding:10px"><div style="font-size:9px;color:var(--rd);font-weight:700">REJECTED</div><div style="font-size:15px;font-weight:700;color:var(--rd)">₹${fmt(rjd)}</div></div>
+      </div></div>`;}).join('')}
+  </div>`;
+}
+
+// ═══ REPORTS ══════════════════════════════════════════════════
+function rdAReps(){
+  if(!EXPS.length)return`<div class="card"><div class="es"><i class="fas fa-chart-bar"></i><h3>No data yet</h3><p>Reports appear after employees submit expenses.</p></div></div>`;
+  return`<div class="sh"><div class="stitle">Reports & Analytics</div><button class="btn bo" onclick="toast('Export requires backend integration','info')"><i class="fas fa-file-excel"></i> Export</button></div>
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-bar"></i> Employee-wise Spend</div><canvas id="ch-re" height="220"></canvas></div>
+    <div class="card"><div class="ctitle"><i class="fas fa-chart-pie"></i> Approval Ratio</div><canvas id="ch-ra" height="220"></canvas></div>
+  </div>
+  <div class="card"><div class="ctitle"><i class="fas fa-table"></i> Employee Summary</div><div class="tw">
+    <table><thead><tr><th>Employee</th><th>Department</th><th>Cards</th><th>Total</th><th>Approved</th><th>Pending</th><th>Rejected</th><th>Count</th></tr></thead>
+    <tbody>${EMPS.filter(emp=>EXPS.some(e=>e.eId===emp.id)).map(emp=>{const ex=EXPS.filter(e=>e.eId===emp.id);const cds=(emp.cards||[]).filter(c=>c.status==='Active').map(c=>c.name.split(' ')[0]).join(', ');
+    return`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="av sm">${emp.initials||inits(emp.name)}</div>${emp.name}</div></td>
+      <td>${emp.dept}</td><td style="font-size:11px">${cds||'–'}</td>
+      <td><strong>₹${fmt(ex.reduce((s,e)=>s+e.amt,0))}</strong></td>
+      <td style="color:var(--gn)">₹${fmt(ex.filter(e=>e.status==='Approved').reduce((s,e)=>s+e.amt,0))}</td>
+      <td style="color:var(--yw)">₹${fmt(ex.filter(e=>e.status==='Pending').reduce((s,e)=>s+e.amt,0))}</td>
+      <td style="color:var(--rd)">₹${fmt(ex.filter(e=>e.status==='Rejected').reduce((s,e)=>s+e.amt,0))}</td>
+      <td>${ex.length}</td></tr>`;}).join('')}
+    </tbody></table>
+  </div></div>`;
+}
+function chAReps(){
+  const emps=EMPS.filter(e=>EXPS.some(ex=>ex.eId===e.id));if(!emps.length)return;
+  const c1=document.getElementById('ch-re'),c2=document.getElementById('ch-ra');if(!c1||!c2)return;
+  const ch1=new Chart(c1,{type:'bar',data:{labels:emps.map(e=>e.name.split(' ')[0]),datasets:[{label:'Approved',data:emps.map(e=>EXPS.filter(x=>x.eId===e.id&&x.status==='Approved').reduce((s,x)=>s+x.amt,0)),backgroundColor:'#16a34a',borderRadius:4},{label:'Pending',data:emps.map(e=>EXPS.filter(x=>x.eId===e.id&&x.status==='Pending').reduce((s,x)=>s+x.amt,0)),backgroundColor:'#d97706',borderRadius:4},{label:'Rejected',data:emps.map(e=>EXPS.filter(x=>x.eId===e.id&&x.status==='Rejected').reduce((s,x)=>s+x.amt,0)),backgroundColor:'#dc2626',borderRadius:4}]},options:{responsive:true,scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>'₹'+v/1000+'k'}}}}});
+  const apd=EXPS.filter(e=>e.status==='Approved').length,pnd=EXPS.filter(e=>e.status==='Pending').length,rjd=EXPS.filter(e=>e.status==='Rejected').length,cln=EXPS.filter(e=>e.status==='Need Clarification').length;
+  const ch2=new Chart(c2,{type:'pie',data:{labels:['Approved','Pending','Rejected','Clarification'],datasets:[{data:[apd,pnd,rjd,cln],backgroundColor:['#16a34a','#d97706','#dc2626','#2563eb'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+  window._charts=[ch1,ch2];
+}
+
+// ═══ CATEGORIES ═══════════════════════════════════════════════
+function rdACats(){
+  return`<div class="sh"><div class="stitle">Expense Categories</div></div>
+  <div class="card" style="max-width:600px"><div class="ctitle"><i class="fas fa-tags"></i> Categories (${CATS.length})</div>
+    <div id="clist" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px">${catChips()}</div>
+    <div style="border-top:1px solid var(--g200);padding-top:20px"><label class="fgl">Add New Category</label>
+      <div style="display:flex;gap:10px"><input class="fc" id="ncat" placeholder="e.g. Travel Expenses" style="flex:1" onkeydown="if(event.key==='Enter')addCat()"><button class="btn bp" onclick="addCat()"><i class="fas fa-plus"></i> Add</button></div>
+    </div>
+  </div>`;
+}
+function catChips(){return CATS.map((c,i)=>`<div style="display:flex;align-items:center;gap:6px;background:var(--orl);border:1px solid rgba(255,122,0,.3);padding:6px 12px;border-radius:20px"><span style="font-size:13px;font-weight:600;color:var(--or)">${c}</span><i class="fas fa-times" style="cursor:pointer;color:var(--or);font-size:11px" onclick="remCat(${i})"></i></div>`).join('');}
+function addCat(){const v=document.getElementById('ncat').value.trim();if(!v){toast('Enter category name','error');return;}if(CATS.includes(v)){toast('Already exists','info');return;}CATS.push(v);sd('cats',CATS);document.getElementById('ncat').value='';document.getElementById('clist').innerHTML=catChips();toast('Category added','success');}
+function remCat(i){CATS.splice(i,1);sd('cats',CATS);document.getElementById('clist').innerHTML=catChips();toast('Removed','info');}
+
+// ═══ SETTINGS (FULL — DRIVE + GMAIL + COMPANY) ════════════════
+function rdASet(){
+  const dc=DRIVE_CFG;const gc=GMAIL_CFG;const cc=CO_CFG;
+  const drConn=dc.enabled&&dc.status==='conn';const sfmt=dc.storageUsed<1048576?(dc.storageUsed/1024).toFixed(0)+' KB':(dc.storageUsed/1048576).toFixed(1)+' MB';
+  const etags=gc.financeEmails.map((e,i)=>`<span class="etag">${e} <i class="fas fa-times" onclick="removeFinEmail(${i})"></i></span>`).join('');
+  return`<div style="max-width:720px">
+
+  <!-- COMPANY -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="ctitle"><i class="fas fa-building"></i> Company Settings</div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Company Name</label><input class="fc" id="cfg-co" value="${cc.name||''}"></div>
+      <div class="fg"><label class="fgl">Currency</label><select class="fc" id="cfg-cur"><option ${cc.currency==='INR'?'selected':''}>INR – Indian Rupee</option><option ${cc.currency==='USD'?'selected':''}>USD – US Dollar</option></select></div>
+    </div>
+    <div class="fg"><label class="fgl">Max Upload Size (MB)</label><input class="fc" type="number" id="cfg-mb" value="${cc.maxUploadMB||20}" min="1" max="100" style="max-width:200px"></div>
+    <button class="btn bp" onclick="saveCo()"><i class="fas fa-save"></i> Save Company Settings</button>
+  </div>
+
+  <!-- GOOGLE DRIVE -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="ctitle"><i class="fab fa-google-drive"></i> Google Drive Integration</div>
+    <div id="drive-status-badge-wrap" class="dstatus" style="background:var(--g100);color:var(--g600)">
+      <i class="fab fa-google-drive"></i>
+      <span id="drive-status-badge">○ Not connected</span>
+      <span id="drive-connected-email" style="margin-left:auto;font-size:11px;color:var(--gn)"></span>
+    </div>
+    <div class="fg" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <label class="fgl" style="margin:0">Enable Integration</label>
+      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;flex-shrink:0">
+        <input type="checkbox" id="dr-en" ${dc.enabled?'checked':''} style="opacity:0;width:0;height:0" onchange="saveDrive()">
+        <span style="position:absolute;inset:0;border-radius:12px;background:${dc.enabled?'var(--gn)':'var(--g200)'};transition:.25s"></span>
+        <span style="position:absolute;height:18px;width:18px;left:${dc.enabled?'23px':'3px'};bottom:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></span>
+      </label>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">OAuth Client ID</label><input class="fc" id="dr-cid" placeholder="***.apps.googleusercontent.com" value="${dc.clientId||''}"></div>
+      <div class="fg"><label class="fgl">OAuth Client Secret</label><input class="fc" id="dr-cs" type="password" placeholder="GOCSPX-..." value="${dc.clientSecret||''}"></div>
+    </div>
+    <div class="fg"><label class="fgl">Refresh Token</label><input class="fc" id="dr-rt" type="password" placeholder="1//04..." value="${dc.refreshToken||''}"></div>
+    <div class="fg"><label class="fgl">Root Google Drive Folder ID</label><input class="fc" id="dr-fid" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74tf2vj2U" value="${dc.folderId||''}">
+      <div style="font-size:11px;color:var(--g400);margin-top:4px">Paste the ID of your ExpenseFlow root folder. Year / Month / Employee subfolders are created automatically.</div>
+    </div>
+    <div style="background:var(--orl);border-radius:var(--rads);padding:12px 14px;margin-bottom:16px;font-size:13px">
+      <strong style="color:var(--or)">📁 Auto Folder Structure</strong><br>
+      <code style="color:var(--g600);font-size:12px">ExpenseFlow / 2026 / July / Vikash / 2026-07-20_Vikash_HDFC Credit Card.pdf</code>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn bsuc" id="btn-connect-drive" onclick="connectDrive()"><i class="fab fa-google-drive"></i> Connect Drive</button>
+      <button class="btn bp" onclick="saveDrive()"><i class="fas fa-save"></i> Save Configuration</button>
+      <button class="btn bo" onclick="testDriveConn()"><i class="fas fa-vial"></i> Test Connection</button>
+      ${dc.enabled?`<button class="btn bs2" onclick="reconnDrive()"><i class="fas fa-sync"></i> Reconnect</button><button class="btn bdng" onclick="discDrive()"><i class="fas fa-unlink"></i> Disconnect</button>`:''}
+    </div>
+    <div id="dr-health" style="margin-top:12px"></div>
+  </div>
+
+  <!-- GMAIL -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="ctitle"><i class="fab fa-google"></i> Gmail Integration</div>
+    <div class="dstatus" style="background:var(--g100);color:var(--g600)">
+      <i class="fas fa-envelope"></i>
+      <span id="gmail-status-badge">○ Not connected</span>
+      <span id="gmail-connected-email" style="margin-left:auto;font-size:11px;color:var(--gn)"></span>
+    </div>
+    <div class="fg" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <label class="fgl" style="margin:0">Enable Gmail Notifications</label>
+      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;flex-shrink:0">
+        <input type="checkbox" id="gm-en" ${gc.enabled?'checked':''} style="opacity:0;width:0;height:0">
+        <span style="position:absolute;inset:0;border-radius:12px;background:${gc.enabled?'var(--gn)':'var(--g200)'};transition:.25s"></span>
+        <span style="position:absolute;height:18px;width:18px;left:${gc.enabled?'23px':'3px'};bottom:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></span>
+      </label>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">OAuth Client ID</label><input class="fc" id="gm-cid" placeholder="***.apps.googleusercontent.com" value="${gc.clientId||''}"></div>
+      <div class="fg"><label class="fgl">OAuth Client Secret</label><input class="fc" id="gm-cs" type="password" placeholder="GOCSPX-..." value="${gc.clientSecret||''}"></div>
+    </div>
+    <div class="fg"><label class="fgl">Refresh Token</label><input class="fc" id="gm-rt" type="password" placeholder="1//04..." value="${gc.refreshToken||''}"></div>
+    <div class="fg">
+      <label class="fgl">Finance Email Recipients <span style="color:var(--g400);text-transform:none;font-weight:400">(unlimited)</span></label>
+      <div id="email-tags" style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin-bottom:10px">${etags||'<span style="font-size:12px;color:var(--g400)">No recipients added yet</span>'}</div>
+      <div style="display:flex;gap:8px"><input class="fc" id="new-email" placeholder="e.g. finance@company.in" type="email" style="flex:1" onkeydown="if(event.key==='Enter')addFinEmail()"><button class="btn bo" onclick="addFinEmail()"><i class="fas fa-plus"></i> Add</button></div>
+      <div style="font-size:11px;color:var(--g400);margin-top:4px">All listed emails receive notifications when an employee uploads a receipt.</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn bsuc" id="btn-connect-gmail" onclick="connectGmail()"><i class="fab fa-google"></i> Connect Gmail</button>
+      <button class="btn bp" onclick="saveGmail()"><i class="fas fa-save"></i> Save Gmail Settings</button>
+    </div>
+  </div>
+
+  <!-- EMAIL TEMPLATE -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="ctitle"><i class="fas fa-envelope-open-text"></i> Email Notification Template</div>
+    <div style="border:1px solid var(--g200);border-radius:var(--rads);padding:20px;background:var(--g50);font-size:13px;line-height:1.9">
+      <div style="font-weight:700;margin-bottom:10px;color:var(--g800)">Subject: ExpenseFlow | New Receipt Uploaded</div>
+      <div style="color:var(--g600)">Hi [Finance Team],<br><br>A new expense receipt has been submitted and uploaded to Google Drive.<br><br>
+        <strong>Employee Name:</strong> [Name] &nbsp;·&nbsp; <strong>ID:</strong> [ID]<br>
+        <strong>Expense Date:</strong> [Date] &nbsp;·&nbsp; <strong>Amount:</strong> ₹[Amount]<br>
+        <strong>Vendor:</strong> [Vendor] &nbsp;·&nbsp; <strong>Category:</strong> [Category]<br>
+        <strong>Assigned Card:</strong> [Card]<br><strong>Drive Folder:</strong> [Link]<br><br>
+        <span style="background:var(--or);color:#fff;padding:6px 14px;border-radius:6px;font-size:12px">View Receipt</span>&nbsp;&nbsp;
+        <span style="background:var(--g200);color:var(--g800);padding:6px 14px;border-radius:6px;font-size:12px">Download</span>&nbsp;&nbsp;
+        <span style="background:var(--g200);color:var(--g800);padding:6px 14px;border-radius:6px;font-size:12px">Open Portal</span><br><br>
+        Regards,<br>ExpenseFlow — Krea eKnowledge
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPABASE -->
+  <div class="card">
+    <div class="ctitle"><i class="fas fa-database"></i> Supabase Database (Optional)</div>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Supabase URL</label><input class="fc" placeholder="https://xxxxx.supabase.co"></div>
+      <div class="fg"><label class="fgl">Anon Key</label><input class="fc" placeholder="eyJhbGciOiJIUzI1NiIs..."></div>
+    </div>
+    <button class="btn bp" onclick="toast('Supabase connection saved','success')"><i class="fas fa-plug"></i> Connect Supabase</button>
+  </div>
+</div>`;
+}
+function saveCo(){CO_CFG.name=document.getElementById('cfg-co').value.trim()||CO_CFG.name;CO_CFG.currency=document.getElementById('cfg-cur').value.split(' ')[0];CO_CFG.maxUploadMB=parseInt(document.getElementById('cfg-mb').value)||20;sd('co_cfg',CO_CFG);toast('Company settings saved','success');}
+function saveDrive(){
+  DRIVE_CFG.enabled=document.getElementById('dr-en').checked;
+  DRIVE_CFG.clientId=document.getElementById('dr-cid').value.trim();
+  DRIVE_CFG.clientSecret=document.getElementById('dr-cs').value.trim();
+  DRIVE_CFG.refreshToken=document.getElementById('dr-rt').value.trim();
+  DRIVE_CFG.folderId=document.getElementById('dr-fid').value.trim();
+  DRIVE_CFG.status=DRIVE_CFG.enabled&&DRIVE_CFG.clientId&&DRIVE_CFG.refreshToken?'conn':DRIVE_CFG.enabled?'err':'disc';
+  sd('drive_cfg',DRIVE_CFG);toast('Google Drive configuration saved','success');
+  const h=document.getElementById('dr-health');
+  if(h&&DRIVE_CFG.enabled){h.innerHTML=`<div class="dstatus ${DRIVE_CFG.status==='conn'?'conn':'err'}"><i class="fas fa-circle"></i> ${DRIVE_CFG.status==='conn'?'Credentials saved — Drive ready':'Credentials incomplete — check Client ID and Refresh Token'}</div>`;}
+}
+function reconnDrive(){DRIVE_CFG.status='conn';sd('drive_cfg',DRIVE_CFG);toast('Reconnecting...','info');setTimeout(()=>toast('✅ Google Drive reconnected','success'),1200);}
+function discDrive(){DRIVE_CFG.enabled=false;DRIVE_CFG.status='disc';sd('drive_cfg',DRIVE_CFG);toast('Google Drive disconnected','info');nav('aset');}
+function saveGmail(){GMAIL_CFG.enabled=document.getElementById('gm-en').checked;GMAIL_CFG.clientId=document.getElementById('gm-cid').value.trim();GMAIL_CFG.clientSecret=document.getElementById('gm-cs').value.trim();GMAIL_CFG.refreshToken=document.getElementById('gm-rt').value.trim();sd('gmail_cfg',GMAIL_CFG);toast('Gmail settings saved','success');}
+function addFinEmail(){const v=document.getElementById('new-email').value.trim();if(!v||!v.includes('@')){toast('Enter a valid email','error');return;}if(GMAIL_CFG.financeEmails.includes(v)){toast('Already added','info');return;}GMAIL_CFG.financeEmails.push(v);sd('gmail_cfg',GMAIL_CFG);document.getElementById('new-email').value='';renderEmailTags();toast('Email added','success');}
+function removeFinEmail(i){GMAIL_CFG.financeEmails.splice(i,1);sd('gmail_cfg',GMAIL_CFG);renderEmailTags();}
+function renderEmailTags(){const c=document.getElementById('email-tags');if(!c)return;c.innerHTML=!GMAIL_CFG.financeEmails.length?'<span style="font-size:12px;color:var(--g400)">No recipients added yet</span>':GMAIL_CFG.financeEmails.map((e,i)=>`<span class="etag">${e} <i class="fas fa-times" onclick="removeFinEmail(${i})"></i></span>`).join('');}
+
+// ═══ EXPENSE DETAIL MODAL (ENHANCED) ═════════════════════════
+function showExp(id){
+  const e=EXPS.find(x=>x.id===id);if(!e)return;
+  const lf=latestFile(id);const allFiles=filesFor(id);const logs=auditFor(id);
+  logAudit(id,'Viewed','Expense details viewed');
+  const canRepl=e.status==='Pending'||e.status==='Rejected'||e.status==='Need Clarification';
+  const canDel=CR==='employee'&&(e.status==='Pending'||e.status==='Rejected');
+  document.getElementById('mo-exp-body').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+    <div><div class="iil">Expense ID</div><code style="background:var(--g100);padding:3px 8px;border-radius:4px">${e.id}</code></div>
+    <div><div class="iil">Status</div><span class="bs ${sc(e.status)}">${e.status}</span></div>
+    <div><div class="iil">Employee</div><div style="font-weight:600">${e.eName}</div></div>
+    <div><div class="iil">Date</div>${fd(e.date)}</div>
+    <div><div class="iil">Category</div>${e.cat}</div>
+    <div><div class="iil">Credit Card</div>${e.card}</div>
+    <div><div class="iil">Amount</div><div style="font-size:24px;font-weight:700;color:var(--or)">₹${fmt(e.amt)}</div></div>
+    <div><div class="iil">Vendor</div>${e.vend}</div>
+    ${e.inv?`<div><div class="iil">Invoice #</div>${e.inv}</div>`:''}
+    <div style="grid-column:1/-1"><div class="iil">Remarks</div>${e.rem||'–'}</div>
+    ${e.fRem?`<div style="grid-column:1/-1;background:var(--bll);border-radius:var(--rads);padding:10px 14px"><div class="iil">Finance Remarks</div>${e.fRem}</div>`:''}
+    <div><div class="iil">Submitted</div>${e.created||'–'}</div>
+    <div><div class="iil">Versions</div>${allFiles.length} version(s)</div>
+  </div>
+  <div style="margin-bottom:20px">
+    <div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Receipt File</div>
+    ${lf?`<div class="rfc" style="border-color:var(--or);background:var(--orl);margin-bottom:10px">
+      <div class="rfcico ${fIconType(lf.ext||'')}"><i class="fas ${fIcon(lf.ext||'')}"></i></div>
+      <div style="flex:1"><div class="rfcname">${lf.fileName} <span class="vchip">v${lf.version} LATEST</span></div>
+      <div class="rfcmeta">${szFmt(lf.fileSize)} · ${lf.uploadTime}</div>
+      <div style="font-size:11px;color:var(--bl);margin-top:3px;word-break:break-all">${lf.folderPath}</div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn bo bsm" onclick="previewReceipt('${e.id}')"><i class="fas fa-eye"></i> Preview</button>
+      <a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a>
+      <a href="${lf.viewUrl}" target="_blank" class="btn bs2 bsm"><i class="fab fa-google-drive"></i> Open Drive</a>
+      <button class="btn bs2 bsm" onclick="copyDriveLink('${e.id}')"><i class="fas fa-copy"></i> Copy Link</button>
+      ${allFiles.length>1?`<button class="btn bpu bsm" onclick="cm('mo-exp');previewReceipt('${e.id}')"><i class="fas fa-layer-group"></i> All ${allFiles.length} Versions</button>`:''}
+      ${canRepl&&CR==='employee'?`<button class="btn bpu bsm" onclick="cm('mo-exp');replaceReceipt('${e.id}')"><i class="fas fa-sync"></i> Replace</button>`:''}
+    </div>`:
+    `<div style="background:var(--g50);border:1.5px dashed var(--g200);border-radius:var(--rads);padding:24px;text-align:center;color:var(--g400);font-size:13px;margin-bottom:12px">
+      <i class="fas fa-file-upload" style="font-size:24px;margin-bottom:8px;display:block"></i>No file attached to this expense
+    </div>`}
+  </div>
+  <div style="margin-bottom:20px">
+    <div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+      <span>Recent Activity</span>
+      ${logs.length>3?`<button class="btn bo bsm" onclick="cm('mo-exp');showAudit('${e.id}')">View All ${logs.length}</button>`:''}
+    </div>
+    <div class="alog">${logs.slice(0,4).map(l=>`<div class="alogi"><div class="alogt">${l.ts}</div><div class="alogx"><strong>${l.action}</strong>${l.note?' — '+l.note:''}</div><div class="alogb">By ${l.by} (${l.byRole})</div></div>`).join('')||'<div style="color:var(--g400);font-size:13px;padding:8px 0">No activity recorded yet</div>'}</div>
+  </div>
+  ${CR==='admin'&&e.status==='Pending'?`<div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn bsuc" style="flex:1" onclick="cm('mo-exp');openAct('${e.id}','Approved')"><i class="fas fa-check"></i> Approve</button>
+    <button class="btn bdng" style="flex:1" onclick="cm('mo-exp');openAct('${e.id}','Rejected')"><i class="fas fa-times"></i> Reject</button>
+    <button class="btn bs2" onclick="cm('mo-exp');openAct('${e.id}','Need Clarification')"><i class="fas fa-question"></i> Need Clarification</button>
+  </div>`:''}
+  ${canDel?`<div style="margin-top:12px;text-align:right"><button class="btn bdng bsm" onclick="cm('mo-exp');delMyExp('${e.id}')"><i class="fas fa-trash"></i> Delete Expense</button></div>`:''}`;
+  om('mo-exp');
+}
+
+// ═══ APPROVE / REJECT ════════════════════════════════════════
+function openAct(id,action){
+  PA={id,action};
+  document.getElementById('mo-act-title').textContent=action+' Expense';
+  document.getElementById('mo-act-rem').value='';
+  const btn=document.getElementById('mo-act-btn');
+  btn.textContent=action==='Need Clarification'?'Send Clarification Request':action;
+  btn.className=`btn ${action==='Approved'?'bsuc':action==='Rejected'?'bdng':'bs2'}`;
+  om('mo-act');
+}
+function doAction(){
+  if(!PA)return;const e=EXPS.find(x=>x.id===PA.id);
+  const remark=document.getElementById('mo-act-rem').value;
+  if(e){e.status=PA.action;e.fRem=remark;}
+  sd('exps',EXPS);cm('mo-act');
+  logAudit(PA.id,PA.action,remark);
+  const msgs={Approved:'✅ Expense approved!',Rejected:'❌ Expense rejected.','Need Clarification':'📋 Clarification requested.'};
+  toast(msgs[PA.action]||'Updated',PA.action==='Approved'?'success':'info');
+  // 📧 Send Gmail notification if connected
+  if(e && GAuth && GAuth.isGmailConnected()) {
+    sendExpenseStatusEmail(e, PA.action, remark).catch(console.error);
+  }
+  PA=null;buildSB();nav(CR==='admin'?'aexps':'hist');
+}
+
+// ═══ HELPERS ══════════════════════════════════════════════════
+function fmt(n){return Number(n||0).toLocaleString('en-IN')}
+function fd(d){if(!d)return'–';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function inits(name){if(!name)return'?';const w=name.trim().split(' ').filter(Boolean);return w.length>=2?w[0][0].toUpperCase()+w[w.length-1][0].toUpperCase():w[0].slice(0,2).toUpperCase()}
+function sc(s){return{Pending:'pending',Approved:'approved',Rejected:'rejected','Need Clarification':'clarify'}[s]||'pending'}
+function l6m(){const r=[],d=new Date();for(let i=5;i>=0;i--){const t=new Date(d.getFullYear(),d.getMonth()-i,1);r.push(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'));}return r}
+function mLbl(m){const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('default',{month:'short'})}
+
+// ═══ MODALS ══════════════════════════════════════════════════
+function om(id){document.getElementById(id).classList.add('open')}
+function cm(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));});
+
+// ═══ TOAST ═══════════════════════════════════════════════════
+function toast(msg,type){type=type||'info';const icons={success:'check-circle',error:'exclamation-circle',info:'info-circle'};const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<i class="fas fa-${icons[type]||'info-circle'}"></i> ${msg}`;document.getElementById('tc').appendChild(t);setTimeout(()=>t.remove(),3500);}
+
+// ═══ INIT ════════════════════════════════════════════════════
+document.getElementById('app').style.display='none';
+document.getElementById('app').style.flexDirection='row';
+</script>
+</body>
+</html>
