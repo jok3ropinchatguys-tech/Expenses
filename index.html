@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="google-integration.js"></script>
+<script src="supabase-integration.js"></script>
 <style>
 :root{
   --or:#ff7a00;--orl:#fff0e0;--ord:#e06a00;
@@ -990,14 +991,25 @@ function rdASet(){
     </div>
   </div>
 
-  <!-- SUPABASE -->
+    <!-- SUPABASE -->
   <div class="card">
-    <div class="ctitle"><i class="fas fa-database"></i> Supabase Database (Optional)</div>
-    <div class="fr">
-      <div class="fg"><label class="fgl">Supabase URL</label><input class="fc" placeholder="https://xxxxx.supabase.co"></div>
-      <div class="fg"><label class="fgl">Anon Key</label><input class="fc" placeholder="eyJhbGciOiJIUzI1NiIs..."></div>
+    <div class="ctitle"><i class="fas fa-database"></i> Supabase Database</div>
+    <div class="dstatus" style="background:var(--gnl);color:var(--gn)">
+      <i class="fas fa-circle"></i>
+      <span>Connected — jok3ropinchatguys-tech Project · ap-southeast-2</span>
     </div>
-    <button class="btn bp" onclick="toast('Supabase connection saved','success')"><i class="fas fa-plug"></i> Connect Supabase</button>
+    <div class="fr">
+      <div class="fg"><label class="fgl">Supabase URL</label><input class="fc" value="https://wunhtlotnimpdiqpnghu.supabase.co" readonly style="background:var(--g50)"></div>
+      <div class="fg"><label class="fgl">Anon Key</label><input class="fc" value="eyJhbGci...DUOkc" readonly style="background:var(--g50)" type="password"></div>
+    </div>
+    <div style="background:var(--gnl);border-radius:var(--rads);padding:12px 14px;margin-bottom:16px;font-size:13px">
+      <strong style="color:var(--gn)">📊 Tables Active:</strong>
+      <span style="color:var(--g600)"> employees · expenses · files · audit_logs · categories · credit_cards</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn bsuc" onclick="testSupabaseConnection()"><i class="fas fa-vial"></i> Test Connection</button>
+      <button class="btn bs2" onclick="window.open('https://supabase.com/dashboard/project/wunhtlotnimpdiqpnghu','_blank')"><i class="fas fa-external-link-alt"></i> Open Dashboard</button>
+    </div>
   </div>
 </div>`;
 }
