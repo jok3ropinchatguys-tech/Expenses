@@ -429,8 +429,11 @@ function chDash(){
 function rdUpload(){
   const empCards=getCards(CU.id).filter(c=>c.status==='Active');
   const cardsHtml=empCards.length?empCards.map(c=>`<option value="${c.name}"${c.isDefault?' selected':''}>${c.name}${c.isDefault?' ★':''}</option>`).join(''):LEGACY_CARDS.map(c=>`<option>${c}</option>`).join('');
-  const driveNote=DRIVE_CFG.enabled?`<div style="background:var(--gnl);border:1px solid var(--gn);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fab fa-google-drive" style="color:var(--gn);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--gn)">✅ Google Drive Connected</div><div style="font-size:12px;color:var(--g600)">Files will upload to: ExpenseFlow / ${new Date().getFullYear()} / ${new Date().toLocaleString('default',{month:'long'})} / ${CU.name}</div></div></div>`:
-  `<div style="background:var(--ywl);border:1px solid var(--yw);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fas fa-exclamation-triangle" style="color:var(--yw);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--yw)">Google Drive not connected</div><div style="font-size:12px;color:var(--g600)">Receipt metadata saved locally. <a href="#" onclick="nav('aset')" style="color:var(--or)">Connect Drive →</a></div></div></div>`;
+  // Drive note rendered dynamically — GAuth updates it via id
+  const isDriveConn = (typeof GAuth !== 'undefined') && GAuth.isDriveConnected();
+  const driveNote = isDriveConn
+    ? `<div id="drive-note-banner" style="background:var(--gnl);border:1px solid var(--gn);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fab fa-google-drive" style="color:var(--gn);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--gn)">✅ Google Drive Connected</div><div style="font-size:12px;color:var(--g600)">Receipts will be uploaded to Google Drive automatically</div></div></div>`
+    : `<div id="drive-note-banner" style="background:var(--ywl);border:1px solid var(--yw);border-radius:var(--rads);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:center"><i class="fas fa-exclamation-triangle" style="color:var(--yw);font-size:18px"></i><div><div style="font-size:13px;font-weight:600;color:var(--yw)">Google Drive not connected</div><div style="font-size:12px;color:var(--g600)">Receipts saved locally. <a href="#" onclick="nav('aset')" style="color:var(--or)">Connect Drive in Settings →</a></div></div></div>`;
   const maxMB=CO_CFG.maxUploadMB||20;
   return`<div style="max-width:820px">
   <div class="card" style="margin-bottom:20px"><div class="ctitle"><i class="fas fa-cloud-upload-alt"></i> Upload Bill / Receipt</div>
@@ -469,7 +472,10 @@ function prevFile(f){
   const maxMB=CO_CFG.maxUploadMB||20;const allowed=['pdf','jpg','jpeg','png','webp','heic','doc','docx'];const ext=getExt(f.name);
   if(!allowed.includes(ext)){toast('File type not allowed. Use: PDF, JPG, PNG, WEBP, HEIC, DOC, DOCX','error');return;}
   if(f.size>maxMB*1024*1024){toast('File exceeds '+maxMB+'MB limit','error');return;}
-  _uploadFile=f;const ict=fIconType(ext);const sz=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
+  _uploadFile=f;
+  // Store blob URL for immediate preview
+  if(window._blobStore) { if(window._currentBlobUrl) URL.revokeObjectURL(window._currentBlobUrl); window._currentBlobUrl=URL.createObjectURL(f); window._pendingBlob={url:window._currentBlobUrl,mimeType:f.type,fileName:f.name}; }
+  const ict=fIconType(ext);const sz=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
   document.getElementById('uprev').innerHTML=`<div class="uprev"><div class="rfcico ${ict}"><i class="fas ${fIcon(ext)}"></i></div><div style="flex:1"><div style="font-weight:600;font-size:13px">${f.name}</div><div style="font-size:11px;color:var(--g400)">${sz} · ${ext.toUpperCase()}</div><div class="pbw"><div class="pbf" id="pb"></div></div></div><i class="fas fa-check-circle" style="color:var(--gn);display:none" id="pbok"></i></div>`;
   let w=0;const iv=setInterval(()=>{w+=12;const b=document.getElementById('pb');if(b)b.style.width=w+'%';if(w>=100){clearInterval(iv);const c=document.getElementById('pbok');if(c)c.style.display='block';toast('File ready to upload','success');}},60);
 }
@@ -484,25 +490,30 @@ function submitExp(){
     const fileToUpload = _uploadFile;
     const meta=simulateUpload(exp,fileToUpload,CU.name);
     logAudit(id,'Uploaded','Receipt uploaded');
+    // ✅ Always store blob URL for in-session preview
+    if(window._blobStore && window._pendingBlob) {
+      window._blobStore[id] = window._pendingBlob;
+      window._pendingBlob = null;
+    }
     // 📤 Real Google Drive upload if connected
-    if(typeof uploadFileToDrive !== 'undefined' && GAuth && GAuth.isDriveConnected()){
+    if(typeof uploadFileToDrive !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isDriveConnected()){
       uploadFileToDrive(fileToUpload, id, CU.name).then(driveResult=>{
         if(driveResult){
           meta.driveFileId=driveResult.driveFileId;
           meta.viewUrl=driveResult.viewUrl;
           meta.downloadUrl=driveResult.downloadUrl;
           meta.folderPath=driveResult.folderPath;
-          const files=ld('files')||[];const fi=files.findIndex(f=>f.expId===id);
-          if(fi>=0){files[fi]=Object.assign(files[fi],driveResult);}
-          sd('files',files);
+          // Update in FILE_META
+          const fi=FILE_META.findIndex(f=>f.expId===id);
+          if(fi>=0){Object.assign(FILE_META[fi],driveResult);}
+          sd('file_meta',FILE_META);
+          if(window.SupabaseDB) SupabaseDB.saveFile(FILE_META[fi>=0?fi:FILE_META.length-1]).catch(console.error);
           logAudit(id,'Uploaded to Google Drive','Path: '+driveResult.folderPath+'/'+driveResult.fileName);
         }
       }).catch(console.error);
-    } else if(DRIVE_CFG.enabled){
-      logAudit(id,'Uploaded to Google Drive','Path: '+meta.folderPath+'/'+meta.fileName);
     }
     // 📧 Gmail notification to admin if connected
-    if(typeof sendNewExpenseNotificationEmail !== 'undefined' && GAuth && GAuth.isGmailConnected()){
+    if(typeof sendNewExpenseNotificationEmail !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isGmailConnected()){
       const adminEmail = (GMAIL_CFG.financeEmails||[])[0] || 'admin@company.com';
       sendNewExpenseNotificationEmail(exp, adminEmail).catch(console.error);
     } else {
@@ -558,18 +569,29 @@ function replaceReceipt(expId){
 }
 function previewReceipt(expId){
   const lf=latestFile(expId);if(!lf){toast('No file attached','info');return;}
-  logAudit(expId,'Viewed','Receipt previewed');const ext=lf.ext||'';const isImg=['jpg','jpeg','png','webp'].includes(ext);const isPdf=ext==='pdf';
+  logAudit(expId,'Viewed','Receipt previewed');
+  const ext=lf.ext||'';
+  // Use blob URL if available (uploaded this session), otherwise Drive URL
+  const previewContent = (typeof previewReceiptWithBlob !== 'undefined')
+    ? previewReceiptWithBlob(expId, lf)
+    : `<div style="padding:40px;text-align:center"><i class="fas fa-file" style="font-size:48px;color:var(--g400);margin-bottom:14px;display:block"></i><p style="color:var(--g600)">Preview not available for this file.</p>${lf.viewUrl&&!lf.viewUrl.includes('sim_')?`<a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a>`:''}</div>`;
   document.getElementById('mo-preview-body').innerHTML=`
-  <div class="rfc" style="margin-bottom:16px"><div class="rfcico ${fIconType(ext)}"><i class="fas ${fIcon(ext)}"></i></div><div style="flex:1"><div class="rfcname">${lf.fileName}</div><div class="rfcmeta">${lf.folderPath} · v${lf.version} · ${szFmt(lf.fileSize)} · ${lf.uploadTime}</div></div><span class="vchip">v${lf.version}</span></div>
-  <div style="background:var(--g50);border:1px solid var(--g200);border-radius:var(--rads);padding:40px;text-align:center;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:16px">
-    ${isImg?`<i class="fas fa-file-image" style="font-size:56px;color:var(--bl);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">Image Preview</div><div style="font-size:12px;color:var(--g400);margin-bottom:14px">In production this renders the actual image from Google Drive</div>`:isPdf?`<i class="fas fa-file-pdf" style="font-size:56px;color:var(--rd);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">PDF Document</div><div style="font-size:12px;color:var(--g400);margin-bottom:14px">In production this renders the PDF inline via Google Drive viewer</div>`:`<i class="fas fa-file-alt" style="font-size:56px;color:var(--g400);margin-bottom:14px"></i><div style="font-weight:600;margin-bottom:6px">Document Preview available in Drive</div>`}
-    <div style="display:flex;gap:10px"><a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a><a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a></div>
+  <div class="rfc" style="margin-bottom:16px"><div class="rfcico ${fIconType(ext)}"><i class="fas ${fIcon(ext)}"></i></div>
+    <div style="flex:1"><div class="rfcname">${lf.fileName}</div><div class="rfcmeta">${lf.folderPath||'Local'} · v${lf.version} · ${szFmt(lf.fileSize)} · ${lf.uploadTime}</div></div>
+    <span class="vchip">v${lf.version}</span>
+  </div>
+  <div style="margin-bottom:16px;border-radius:var(--rads);overflow:hidden;border:1px solid var(--g200)">${previewContent}</div>
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    ${lf.viewUrl&&!lf.viewUrl.includes('sim_')?`<a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a><a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a>`:''}
   </div>
   <div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">All Versions (${filesFor(expId).length})</div>
   ${filesFor(expId).reverse().map(f=>`<div class="rfc" style="${f.isLatest?'border-color:var(--or);background:var(--orl)':''}">
     <div class="rfcico ${fIconType(f.ext||'')}"><i class="fas ${fIcon(f.ext||'')}"></i></div>
-    <div style="flex:1"><div class="rfcname">${f.fileName} <span class="vchip">v${f.version}</span>${f.isLatest?' <span style="font-size:10px;color:var(--gn);font-weight:700">LATEST</span>':''}</div><div class="rfcmeta">${szFmt(f.fileSize)} · By ${f.uploadedBy} · ${f.uploadTime}</div></div>
-    <div style="display:flex;gap:5px"><a href="${f.viewUrl}" target="_blank" class="btn bo bsm"><i class="fab fa-google-drive"></i></a><a href="${f.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i></a></div>
+    <div style="flex:1"><div class="rfcname">${f.fileName} <span class="vchip">v${f.version}</span>${f.isLatest?' <span style="font-size:10px;color:var(--gn);font-weight:700">LATEST</span>':''}</div>
+    <div class="rfcmeta">${szFmt(f.fileSize)} · By ${f.uploadedBy} · ${f.uploadTime}</div></div>
+    <div style="display:flex;gap:5px">
+      ${f.viewUrl&&!f.viewUrl.includes('sim_')?`<a href="${f.viewUrl}" target="_blank" class="btn bo bsm"><i class="fab fa-google-drive"></i></a><a href="${f.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i></a>`:''}
+    </div>
   </div>`).join('')}`;
   om('mo-preview');
 }
@@ -938,6 +960,23 @@ function rdASet(){
       ${dc.enabled?`<button class="btn bs2" onclick="reconnDrive()"><i class="fas fa-sync"></i> Reconnect</button><button class="btn bdng" onclick="discDrive()"><i class="fas fa-unlink"></i> Disconnect</button>`:''}
     </div>
     <div id="dr-health" style="margin-top:12px"></div>
+  </div>
+
+  <!-- GOOGLE OAUTH SETUP GUIDE -->
+  <div class="card" style="margin-bottom:20px;border-left:4px solid var(--bl)">
+    <div class="ctitle"><i class="fab fa-google" style="color:#4285f4"></i> Google OAuth Setup (Required Once)</div>
+    <div style="font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:12px">
+      To enable Gmail and Drive, you must add this site as an <strong>Authorized Origin</strong> in Google Cloud Console:
+    </div>
+    <div style="background:var(--g50);border-radius:var(--rads);padding:12px 16px;margin-bottom:12px;font-family:monospace;font-size:13px;word-break:break-all;user-select:all" id="oauth-origin-url"></div>
+    <script>document.getElementById('oauth-origin-url').textContent=window.location.origin;</script>
+    <div style="font-size:13px;color:var(--g600);margin-bottom:8px">And this as an <strong>Authorized Redirect URI</strong>:</div>
+    <div style="background:var(--g50);border-radius:var(--rads);padding:12px 16px;margin-bottom:14px;font-family:monospace;font-size:13px;word-break:break-all;user-select:all" id="oauth-redirect-url"></div>
+    <script>document.getElementById('oauth-redirect-url').textContent=window.location.href.split('?')[0].split('#')[0];</script>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="btn bp bsm"><i class="fas fa-external-link-alt"></i> Open Google Cloud Console</a>
+      <button class="btn bo bsm" onclick="navigator.clipboard.writeText(window.location.href.split('?')[0].split('#')[0]).then(()=>toast('Redirect URI copied!','success'))"><i class="fas fa-copy"></i> Copy Redirect URI</button>
+    </div>
   </div>
 
   <!-- GMAIL -->
