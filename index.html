@@ -322,15 +322,33 @@ function szFmt(b){if(!b)return'–';if(b<1024)return b+' B';if(b<1048576)return(
 
 function simulateUpload(exp,file,empName){
   const ext=getExt(file.name);
-  const fp=drivePath(empName,exp.date,exp.card);
-  const fn=driveFileName(exp.date,empName,exp.card,ext);
+  const fp='My Drive / ExpenseFlow Receipts';
+  const fn=exp.id+'_'+empName.replace(/\s+/g,'_')+'_'+file.name;
   const prev=filesFor(exp.id);
   prev.forEach(f=>f.isLatest=false);
   const v=prev.length+1;
-  const meta={id:'F'+Date.now(),expId:exp.id,driveFileId:'driveId_'+Math.random().toString(36).slice(2),driveFolderId:'folderId_'+Math.random().toString(36).slice(2),viewUrl:'https://drive.google.com/file/d/sim_'+exp.id+'_v'+v+'/view',downloadUrl:'https://drive.google.com/uc?export=download&id=sim_'+exp.id+'_v'+v,fileName:fn,originalName:file.name,fileSize:file.size,mimeType:getMime(ext),ext,folderPath:fp,uploadTime:nowFn(),uploadedBy:empName,lastModified:nowFn(),version:v,isLatest:true};
+  // No fake Drive URLs — left null until real Drive upload fills them in
+  const meta={
+    id:'F'+Date.now(),
+    expId:exp.id,
+    driveFileId:null,
+    driveFolderId:null,
+    viewUrl:null,
+    downloadUrl:null,
+    fileName:fn,
+    originalName:file.name,
+    fileSize:file.size,
+    mimeType:getMime(ext),
+    ext,
+    folderPath:fp,
+    uploadTime:nowFn(),
+    uploadedBy:empName,
+    lastModified:nowFn(),
+    version:v,
+    isLatest:true
+  };
   FILE_META.push(meta);
   sd('file_meta',FILE_META);
-  if(DRIVE_CFG.enabled){DRIVE_CFG.totalFiles=(DRIVE_CFG.totalFiles||0)+1;DRIVE_CFG.storageUsed=(DRIVE_CFG.storageUsed||0)+file.size;sd('drive_cfg',DRIVE_CFG);}
   return meta;
 }
 
@@ -355,7 +373,7 @@ function doLogin(){
   const id=document.getElementById('lid').value.trim().toUpperCase();
   const pw=document.getElementById('lpw').value;
   if(id==='ADMIN'&&pw===ADMIN_USER.password){CU=ADMIN_USER;CR='admin';}
-  else{const e=EMPS.find(e=>e.id.toUpperCase()===id&&e.password===pw&&e.status==='Active');if(!e){toast('Invalid credentials or account inactive.','error');return;}CU=e;CR='employee';}
+  else{const e=EMPS.find(e=>e.id.toUpperCase()===id&&e.password===pw&&(e.status==='Active'||!e.status||e.status==='active'));if(!e){toast('Invalid credentials or account inactive.','error');return;}CU=e;CR='employee';}
   const ini=CU.initials||inits(CU.name);
   document.getElementById('sbnm').textContent=CU.name;
   document.getElementById('sbrl').textContent=CR==='admin'?'Finance Admin':CU.designation||'Employee';
@@ -384,7 +402,21 @@ function nav(pg){
   if(renders[pg]){ca.innerHTML=renders[pg]();if(pg==='dash')setTimeout(chDash,50);if(pg==='adash')setTimeout(chADash,50);if(pg==='areps')setTimeout(chAReps,50);}
   else ca.innerHTML='<div class="es"><i class="fas fa-tools"></i><h3>Coming Soon</h3></div>';
   closeSB();if(pg==='upload')setTimeout(initUpz,100);
-  if(pg==='aset' && typeof updateGoogleStatusUI==='function') setTimeout(updateGoogleStatusUI,50);
+  if(pg==='aset' && typeof updateGoogleStatusUI==='function') setTimeout(()=>{
+    updateGoogleStatusUI();
+    // Fill OAuth URLs
+    const ov=document.getElementById('oauth-origin-val');
+    const rv=document.getElementById('oauth-redirect-val');
+    if(ov) ov.textContent=window.location.origin;
+    if(rv) rv.textContent=window.location.origin+window.location.pathname;
+    // Fill status grid
+    const sg=document.getElementById('gs-gmail-txt');
+    const sd2=document.getElementById('gs-drive-txt');
+    const ssb=document.getElementById('gs-sb-txt');
+    if(sg) sg.textContent=GAuth&&GAuth.isGmailOk()?'✅ Connected ('+((GAuth.gmailUser&&GAuth.gmailUser.emailAddress)||'')+')'  :'❌ Not connected';
+    if(sd2) sd2.textContent=GAuth&&GAuth.isDriveOk()?'✅ Connected ('+((GAuth.driveUser&&(GAuth.driveUser.emailAddress||GAuth.driveUser.displayName))||'')+')':'❌ Not connected';
+    if(ssb) ssb.textContent=window.SB_READY_CHECK&&window.SB_READY_CHECK()?'✅ Connected':'❌ Offline';
+  },80);
 }
 function openSB(){document.getElementById('sb').classList.add('open');document.getElementById('sbov').classList.add('open')}
 function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('sbov').classList.remove('open')}
@@ -467,15 +499,18 @@ function rdUpload(){
     </div>
   </div></div>`;
 }
-function initUpz(){const z=document.getElementById('upz');if(!z)return;z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dov');});z.addEventListener('dragleave',()=>z.classList.remove('dov'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('dov');if(e.dataTransfer.files[0])prevFile(e.dataTransfer.files[0]);});}
+function initUpz(){
+  if(typeof updateGoogleStatusUI!=="undefined") updateGoogleStatusUI();const z=document.getElementById('upz');if(!z)return;z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dov');});z.addEventListener('dragleave',()=>z.classList.remove('dov'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('dov');if(e.dataTransfer.files[0])prevFile(e.dataTransfer.files[0]);});}
 function handleFile(inp){if(inp.files[0])prevFile(inp.files[0]);}
 function prevFile(f){
   const maxMB=CO_CFG.maxUploadMB||20;const allowed=['pdf','jpg','jpeg','png','webp','heic','doc','docx'];const ext=getExt(f.name);
   if(!allowed.includes(ext)){toast('File type not allowed. Use: PDF, JPG, PNG, WEBP, HEIC, DOC, DOCX','error');return;}
   if(f.size>maxMB*1024*1024){toast('File exceeds '+maxMB+'MB limit','error');return;}
   _uploadFile=f;
-  // Store blob for preview
-  if(typeof _blobs!=='undefined'){window._pendingBlobFile=f;}
+  // Store blob immediately for receipt preview
+  if(typeof _blobs!=='undefined'){
+    window._pendingBlobFile = f;
+  }
   // Store blob URL for immediate preview
   if(window._blobStore) { if(window._currentBlobUrl) URL.revokeObjectURL(window._currentBlobUrl); window._currentBlobUrl=URL.createObjectURL(f); window._pendingBlob={url:window._currentBlobUrl,mimeType:f.type,fileName:f.name}; }
   const ict=fIconType(ext);const sz=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
@@ -922,6 +957,55 @@ function rdASet(){
   const etags=gc.financeEmails.map((e,i)=>`<span class="etag">${e} <i class="fas fa-times" onclick="removeFinEmail(${i})"></i></span>`).join('');
   return`<div style="max-width:720px">
 
+  <!-- GOOGLE SERVICES STATUS OVERVIEW -->
+  <div class="card" style="margin-bottom:20px;border:2px solid var(--or)">
+    <div class="ctitle" style="margin-bottom:14px"><i class="fab fa-google" style="color:#4285f4"></i> Google Services Status</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px" id="g-status-grid">
+      <div style="background:var(--g50);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center">
+        <i class="fas fa-envelope" style="font-size:20px;color:#ea4335"></i>
+        <div><div style="font-size:12px;font-weight:600;color:var(--g600)">GMAIL</div><div style="font-size:13px" id="gs-gmail-txt">Checking...</div></div>
+      </div>
+      <div style="background:var(--g50);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center">
+        <i class="fab fa-google-drive" style="font-size:20px;color:#0f9d58"></i>
+        <div><div style="font-size:12px;font-weight:600;color:var(--g600)">GOOGLE DRIVE</div><div style="font-size:13px" id="gs-drive-txt">Checking...</div></div>
+      </div>
+      <div style="background:var(--g50);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center">
+        <i class="fas fa-database" style="font-size:20px;color:#3ecf8e"></i>
+        <div><div style="font-size:12px;font-weight:600;color:var(--g600)">SUPABASE</div><div style="font-size:13px" id="gs-sb-txt">Checking...</div></div>
+      </div>
+      <div style="background:var(--g50);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center">
+        <i class="fab fa-github" style="font-size:20px;color:#1e2132"></i>
+        <div><div style="font-size:12px;font-weight:600;color:var(--g600)">HOSTING</div><div style="font-size:13px;color:#16a34a">✅ GitHub Pages Live</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bsuc" onclick="connectGmail()"><i class="fab fa-google"></i> Connect Gmail</button>
+      <button class="btn bsuc" onclick="connectDrive()"><i class="fab fa-google-drive"></i> Connect Drive</button>
+      <button class="btn bp" onclick="testSupabaseConnection()"><i class="fas fa-vial"></i> Test Supabase</button>
+    </div>
+  </div>
+
+  <!-- OAUTH SETUP GUIDE -->
+  <div class="card" style="margin-bottom:20px;border-left:4px solid #4285f4">
+    <div class="ctitle"><i class="fab fa-google" style="color:#4285f4"></i> Google Cloud Console Setup <span style="font-size:11px;font-weight:400;color:var(--g400)">(do once)</span></div>
+    <div style="font-size:13px;color:var(--g600);margin-bottom:10px">Add these to <strong>both</strong> your Gmail and Drive OAuth clients in Google Cloud Console:</div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;margin-bottom:4px">Authorized JavaScript Origin</div>
+      <div style="background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center">
+        <span id="oauth-origin-val">loading...</span>
+        <button class="btn bo bsm" style="margin-left:8px" onclick="navigator.clipboard.writeText(document.getElementById('oauth-origin-val').textContent).then(()=>toast('Copied!','success'))"><i class="fas fa-copy"></i></button>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;margin-bottom:4px">Authorized Redirect URI</div>
+      <div style="background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center">
+        <span id="oauth-redirect-val">loading...</span>
+        <button class="btn bo bsm" style="margin-left:8px" onclick="navigator.clipboard.writeText(document.getElementById('oauth-redirect-val').textContent).then(()=>toast('Copied!','success'))"><i class="fas fa-copy"></i></button>
+      </div>
+    </div>
+    <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="btn bp bsm"><i class="fas fa-external-link-alt"></i> Open Google Cloud Console</a>
+  </div>
+
   <!-- COMPANY -->
   <div class="card" style="margin-bottom:20px">
     <div class="ctitle"><i class="fas fa-building"></i> Company Settings</div>
@@ -968,23 +1052,6 @@ function rdASet(){
       ${dc.enabled?`<button class="btn bs2" onclick="reconnDrive()"><i class="fas fa-sync"></i> Reconnect</button><button class="btn bdng" onclick="discDrive()"><i class="fas fa-unlink"></i> Disconnect</button>`:''}
     </div>
     <div id="dr-health" style="margin-top:12px"></div>
-  </div>
-
-  <!-- GOOGLE OAUTH SETUP GUIDE -->
-  <div class="card" style="margin-bottom:20px;border-left:4px solid var(--bl)">
-    <div class="ctitle"><i class="fab fa-google" style="color:#4285f4"></i> Google OAuth Setup (Required Once)</div>
-    <div style="font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:12px">
-      To enable Gmail and Drive, you must add this site as an <strong>Authorized Origin</strong> in Google Cloud Console:
-    </div>
-    <div style="background:var(--g50);border-radius:var(--rads);padding:12px 16px;margin-bottom:12px;font-family:monospace;font-size:13px;word-break:break-all;user-select:all" id="oauth-origin-url"></div>
-    <script>document.getElementById('oauth-origin-url').textContent=window.location.origin;</script>
-    <div style="font-size:13px;color:var(--g600);margin-bottom:8px">And this as an <strong>Authorized Redirect URI</strong>:</div>
-    <div style="background:var(--g50);border-radius:var(--rads);padding:12px 16px;margin-bottom:14px;font-family:monospace;font-size:13px;word-break:break-all;user-select:all" id="oauth-redirect-url"></div>
-    <script>document.getElementById('oauth-redirect-url').textContent=window.location.href.split('?')[0].split('#')[0];</script>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="btn bp bsm"><i class="fas fa-external-link-alt"></i> Open Google Cloud Console</a>
-      <button class="btn bo bsm" onclick="navigator.clipboard.writeText(window.location.href.split('?')[0].split('#')[0]).then(()=>toast('Redirect URI copied!','success'))"><i class="fas fa-copy"></i> Copy Redirect URI</button>
-    </div>
   </div>
 
   <!-- GMAIL -->
