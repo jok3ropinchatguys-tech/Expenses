@@ -384,6 +384,7 @@ function nav(pg){
   if(renders[pg]){ca.innerHTML=renders[pg]();if(pg==='dash')setTimeout(chDash,50);if(pg==='adash')setTimeout(chADash,50);if(pg==='areps')setTimeout(chAReps,50);}
   else ca.innerHTML='<div class="es"><i class="fas fa-tools"></i><h3>Coming Soon</h3></div>';
   closeSB();if(pg==='upload')setTimeout(initUpz,100);
+  if(pg==='aset' && typeof updateGoogleStatusUI==='function') setTimeout(updateGoogleStatusUI,50);
 }
 function openSB(){document.getElementById('sb').classList.add('open');document.getElementById('sbov').classList.add('open')}
 function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('sbov').classList.remove('open')}
@@ -473,6 +474,8 @@ function prevFile(f){
   if(!allowed.includes(ext)){toast('File type not allowed. Use: PDF, JPG, PNG, WEBP, HEIC, DOC, DOCX','error');return;}
   if(f.size>maxMB*1024*1024){toast('File exceeds '+maxMB+'MB limit','error');return;}
   _uploadFile=f;
+  // Store blob for preview
+  if(typeof _blobs!=='undefined'){window._pendingBlobFile=f;}
   // Store blob URL for immediate preview
   if(window._blobStore) { if(window._currentBlobUrl) URL.revokeObjectURL(window._currentBlobUrl); window._currentBlobUrl=URL.createObjectURL(f); window._pendingBlob={url:window._currentBlobUrl,mimeType:f.type,fileName:f.name}; }
   const ict=fIconType(ext);const sz=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
@@ -487,39 +490,37 @@ function submitExp(){
   const exp={id,eId:CU.id,eName:CU.name,date,card,cat,amt:parseFloat(amt),vend,inv:document.getElementById('einv').value,rem:document.getElementById('erm').value,status:'Pending',fRem:'',created:nowFn(),hasFile:!!_uploadFile};
   EXPS.push(exp);sd('exps',EXPS);
   if(_uploadFile){
-    const fileToUpload = _uploadFile;
-    const meta=simulateUpload(exp,fileToUpload,CU.name);
-    logAudit(id,'Uploaded','Receipt uploaded');
-    // ✅ Always store blob URL for in-session preview
-    if(window._blobStore && window._pendingBlob) {
-      window._blobStore[id] = window._pendingBlob;
-      window._pendingBlob = null;
+    const _file = _uploadFile;
+    // Save blob reference so preview works immediately
+    if(typeof _blobs !== 'undefined' && window._pendingBlobFile){
+      if(_blobs[id]) try{URL.revokeObjectURL(_blobs[id].url);}catch(e){}
+      _blobs[id] = { url:URL.createObjectURL(_pendingBlobFile), type:_pendingBlobFile.type, name:_pendingBlobFile.name };
+      window._pendingBlobFile = null;
     }
-    // 📤 Real Google Drive upload if connected
-    if(typeof uploadFileToDrive !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isDriveConnected()){
-      uploadFileToDrive(fileToUpload, id, CU.name).then(driveResult=>{
-        if(driveResult){
-          meta.driveFileId=driveResult.driveFileId;
-          meta.viewUrl=driveResult.viewUrl;
-          meta.downloadUrl=driveResult.downloadUrl;
-          meta.folderPath=driveResult.folderPath;
-          // Update in FILE_META
-          const fi=FILE_META.findIndex(f=>f.expId===id);
-          if(fi>=0){Object.assign(FILE_META[fi],driveResult);}
-          sd('file_meta',FILE_META);
-          if(window.SupabaseDB) SupabaseDB.saveFile(FILE_META[fi>=0?fi:FILE_META.length-1]).catch(console.error);
-          logAudit(id,'Uploaded to Google Drive','Path: '+driveResult.folderPath+'/'+driveResult.fileName);
+    const meta = simulateUpload(exp, _file, CU.name);
+    logAudit(id, 'Uploaded', 'Receipt uploaded');
+    // Upload to Google Drive if connected
+    if(typeof uploadFileToDrive !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isDriveOk()){
+      uploadFileToDrive(_file, id, CU.name).then(dr => {
+        if(dr && meta){
+          Object.assign(meta, dr);
+          const fi = FILE_META.findIndex(f=>f.id===meta.id);
+          if(fi>=0) FILE_META[fi] = meta;
+          sd('file_meta', FILE_META);
+          if(window.SupabaseDB) SupabaseDB.saveFile(meta).catch(console.error);
+          logAudit(id,'Uploaded to Google Drive','Path: '+dr.folderPath+'/'+dr.fileName);
         }
       }).catch(console.error);
     }
-    // 📧 Gmail notification to admin if connected
-    if(typeof sendNewExpenseNotificationEmail !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isGmailConnected()){
-      const adminEmail = (GMAIL_CFG.financeEmails||[])[0] || 'admin@company.com';
-      sendNewExpenseNotificationEmail(exp, adminEmail).catch(console.error);
+    // Send Gmail notification to admin
+    if(typeof sendNewExpenseEmail !== 'undefined' && typeof GAuth !== 'undefined' && GAuth.isGmailOk()){
+      const adminEmail = (typeof GMAIL_CFG!=='undefined' && GMAIL_CFG.financeEmails?.length)
+        ? GMAIL_CFG.financeEmails[0] : 'admin@company.com';
+      sendNewExpenseEmail(exp, adminEmail).catch(console.error);
     } else {
-      simulateSendEmail(exp,CU.name);
+      simulateSendEmail(exp, CU.name);
     }
-  } else {logAudit(id,'Submitted','No file attached');}
+  } else { logAudit(id,'Submitted','No file attached'); }
   _uploadFile=null;buildSB();
   toast('✅ '+id+' submitted successfully!','success');
   setTimeout(()=>nav('hist'),1200);
@@ -568,31 +569,38 @@ function replaceReceipt(expId){
     toast('Receipt replaced — Version '+meta.version+' created','success');nav('hist');};inp.click();
 }
 function previewReceipt(expId){
-  const lf=latestFile(expId);if(!lf){toast('No file attached','info');return;}
+  const lf=latestFile(expId);
+  if(!lf){toast('No receipt attached to this expense','info');return;}
   logAudit(expId,'Viewed','Receipt previewed');
   const ext=lf.ext||'';
-  // Use blob URL if available (uploaded this session), otherwise Drive URL
-  const previewContent = (typeof previewReceiptWithBlob !== 'undefined')
-    ? previewReceiptWithBlob(expId, lf)
-    : `<div style="padding:40px;text-align:center"><i class="fas fa-file" style="font-size:48px;color:var(--g400);margin-bottom:14px;display:block"></i><p style="color:var(--g600)">Preview not available for this file.</p>${lf.viewUrl&&!lf.viewUrl.includes('sim_')?`<a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a>`:''}</div>`;
+  const previewHtml = (typeof getBillPreviewHTML!=='undefined')
+    ? getBillPreviewHTML(expId, lf)
+    : '<div style="padding:40px;text-align:center;color:var(--g400)"><i class="fas fa-file" style="font-size:48px;display:block;margin-bottom:14px"></i><p>Preview not available</p></div>';
+  const allVers = filesFor(expId);
   document.getElementById('mo-preview-body').innerHTML=`
-  <div class="rfc" style="margin-bottom:16px"><div class="rfcico ${fIconType(ext)}"><i class="fas ${fIcon(ext)}"></i></div>
-    <div style="flex:1"><div class="rfcname">${lf.fileName}</div><div class="rfcmeta">${lf.folderPath||'Local'} · v${lf.version} · ${szFmt(lf.fileSize)} · ${lf.uploadTime}</div></div>
-    <span class="vchip">v${lf.version}</span>
-  </div>
-  <div style="margin-bottom:16px;border-radius:var(--rads);overflow:hidden;border:1px solid var(--g200)">${previewContent}</div>
-  <div style="display:flex;gap:8px;margin-bottom:16px">
-    ${lf.viewUrl&&!lf.viewUrl.includes('sim_')?`<a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a><a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a>`:''}
-  </div>
-  <div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">All Versions (${filesFor(expId).length})</div>
-  ${filesFor(expId).reverse().map(f=>`<div class="rfc" style="${f.isLatest?'border-color:var(--or);background:var(--orl)':''}">
-    <div class="rfcico ${fIconType(f.ext||'')}"><i class="fas ${fIcon(f.ext||'')}"></i></div>
-    <div style="flex:1"><div class="rfcname">${f.fileName} <span class="vchip">v${f.version}</span>${f.isLatest?' <span style="font-size:10px;color:var(--gn);font-weight:700">LATEST</span>':''}</div>
-    <div class="rfcmeta">${szFmt(f.fileSize)} · By ${f.uploadedBy} · ${f.uploadTime}</div></div>
-    <div style="display:flex;gap:5px">
-      ${f.viewUrl&&!f.viewUrl.includes('sim_')?`<a href="${f.viewUrl}" target="_blank" class="btn bo bsm"><i class="fab fa-google-drive"></i></a><a href="${f.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i></a>`:''}
+    <div class="rfc" style="margin-bottom:14px">
+      <div class="rfcico ${fIconType(ext)}"><i class="fas ${fIcon(ext)}"></i></div>
+      <div style="flex:1">
+        <div class="rfcname">${lf.fileName}</div>
+        <div class="rfcmeta">${lf.folderPath||'Local'} &middot; v${lf.version} &middot; ${szFmt(lf.fileSize)} &middot; ${lf.uploadTime}</div>
+      </div>
+      <span class="vchip">v${lf.version}</span>
     </div>
-  </div>`).join('')}`;
+    <div style="margin-bottom:14px;border-radius:10px;overflow:hidden;border:1px solid var(--g200)">${previewHtml}</div>
+    ${lf.viewUrl && !lf.viewUrl.includes('sim_') ? `<div style="display:flex;gap:8px;margin-bottom:16px">
+      <a href="${lf.viewUrl}" target="_blank" class="btn bp bsm"><i class="fab fa-google-drive"></i> Open in Drive</a>
+      <a href="${lf.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i> Download</a>
+    </div>` : ''}
+    ${allVers.length > 1 ? `<div style="font-size:12px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">All Versions (${allVers.length})</div>
+    ${allVers.map(f=>`<div class="rfc" style="${f.isLatest?'border-color:var(--or);background:var(--orl)':''}">
+      <div class="rfcico ${fIconType(f.ext||'')}"><i class="fas ${fIcon(f.ext||'')}"></i></div>
+      <div style="flex:1">
+        <div class="rfcname">${f.fileName} <span class="vchip">v${f.version}</span>${f.isLatest?' <span style="font-size:10px;color:var(--gn);font-weight:700">LATEST</span>':''}</div>
+        <div class="rfcmeta">${szFmt(f.fileSize)} &middot; ${f.uploadedBy} &middot; ${f.uploadTime}</div>
+      </div>
+      ${f.viewUrl && !f.viewUrl.includes('sim_') ? `<div style="display:flex;gap:5px"><a href="${f.viewUrl}" target="_blank" class="btn bo bsm"><i class="fab fa-google-drive"></i></a><a href="${f.downloadUrl}" target="_blank" class="btn bs2 bsm"><i class="fas fa-download"></i></a></div>` : ''}
+    </div>`).join('')}` : ''}
+  `;
   om('mo-preview');
 }
 
@@ -1148,10 +1156,12 @@ function doAction(){
   logAudit(PA.id,PA.action,remark);
   const msgs={Approved:'✅ Expense approved!',Rejected:'❌ Expense rejected.','Need Clarification':'📋 Clarification requested.'};
   toast(msgs[PA.action]||'Updated',PA.action==='Approved'?'success':'info');
-  // 📧 Send Gmail notification if connected
-  if(e && GAuth && GAuth.isGmailConnected()) {
+  // 📧 Send Gmail status email if connected
+  if(e && typeof GAuth!=='undefined' && GAuth.isGmailOk() && typeof sendExpenseStatusEmail!=='undefined'){
     sendExpenseStatusEmail(e, PA.action, remark).catch(console.error);
   }
+  // Sync status update to Supabase
+  if(window.SupabaseDB && e){ SupabaseDB.saveExpense(e).catch(console.error); }
   PA=null;buildSB();nav(CR==='admin'?'aexps':'hist');
 }
 
