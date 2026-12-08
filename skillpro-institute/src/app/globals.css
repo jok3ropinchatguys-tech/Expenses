@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — "ledger" system.
+ * Restrained blue palette: one deep brand blue, one navy for structure, one bright accent used
+ * only for focus/interactive emphasis on dark grounds. Hairline rules replace cards and shadows.
+ */
+@theme {
+  --color-brand: #1557b0;
+  --color-brand-dark: #0f4590;
+  --color-navy: #10243e;
+  --color-accent: #2f80ed;
+  --color-surface: #f2f7fd;
+  --color-ink: #334155;
+  --color-muted: #566579;
+  --color-rule: #dce5f0;
+  --color-danger: #b42318;
+  --color-ok: #0b6b3a;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --breakpoint-xs: 30rem;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-navy;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem); font-weight: 750; }
+  h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  a { @apply text-brand; }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  ::selection { background: #cfe1fa; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .section { @apply py-14 sm:py-20; }
+
+  /* Section label: index number + title, like a ledger folio */
+  .folio { @apply num mb-3 flex items-center gap-3 font-display text-sm font-bold uppercase tracking-[0.14em] text-brand; }
+  .folio::after { content: ""; height: 1px; width: 3rem; background: currentColor; opacity: 0.5; }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border px-5 py-2.5 font-display text-[0.95rem] font-bold no-underline transition-colors;
+  }
+  .btn-primary { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
+  .btn-secondary { @apply border-navy bg-white text-navy hover:bg-navy hover:text-white; }
+  .btn-light { @apply border-white bg-white text-navy hover:bg-surface; }
+  .btn-ghost-light { @apply border-white/60 bg-transparent text-white hover:bg-white/10; }
+  .btn-danger { @apply border-danger bg-white text-danger hover:bg-danger hover:text-white; }
+  .btn-sm { @apply min-h-9 px-3 py-1.5 text-sm; }
+
+  .field { @apply block w-full rounded-sm border border-[#9fb2c8] bg-white px-3 py-2.5 text-base text-navy placeholder:text-[#7a8aa0]; min-height: 2.75rem; }
+  .field:focus { outline: 3px solid var(--color-accent); outline-offset: 0; border-color: var(--color-brand); }
+  .field[aria-invalid="true"] { @apply border-danger; border-width: 2px; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-navy; }
+  .hint { @apply mt-1 text-sm text-muted; }
+  .err { @apply mt-1 text-sm font-semibold text-danger; }
+
+  .prose-sp { max-width: 68ch; }
+  .prose-sp > * + * { margin-top: 1em; }
+  .prose-sp ul { list-style: disc; padding-left: 1.25rem; }
+  .prose-sp ol { list-style: decimal; padding-left: 1.4rem; }
+  .prose-sp li + li { margin-top: 0.35em; }
+  .prose-sp h3 { margin-top: 1.5em; }
+  .prose-sp a { text-decoration: underline; text-underline-offset: 3px; }
+  .prose-sp strong { @apply font-semibold text-navy; }
+
+  /* Ledger rows: course name .... hours .... fee */
+  .ledger-row { @apply grid items-baseline gap-x-4 border-b border-rule py-3; grid-template-columns: 1fr auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}

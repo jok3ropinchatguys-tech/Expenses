@@ -1,0 +1,206 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Download, ExternalLink } from "lucide-react";
+import type { Category, PublicCourse, SiteSettings } from "@/lib/types";
+import { Breadcrumbs, Fee, FaqList, JsonLd, SectionLabel } from "@/components/ui";
+import { CourseRows } from "./CourseRows";
+import { Markdown } from "@/lib/markdown";
+import { breadcrumbLd, courseLd, faqLd } from "@/lib/seo";
+import { formatDate, telHref } from "@/lib/format";
+import { mediaUrl } from "@/lib/data";
+
+/** The public course page. Also used (with `preview`) by the admin to show unpublished drafts. */
+export function CourseView({
+  course: c,
+  settings,
+  category,
+  related,
+  preview = false,
+}: {
+  course: PublicCourse;
+  settings: SiteSettings;
+  category?: Category;
+  related: PublicCourse[];
+  preview?: boolean;
+}) {
+  const facts: [string, string | undefined][] = [
+    ["Duration", c.duration],
+    ["Mode", c.deliveryMode],
+    ["Level", c.level],
+    ["Language", c.languages],
+    ["Credential", c.certificateInfo],
+    ["Eligibility", c.eligibility],
+  ];
+  const shownFacts = facts.filter((f): f is [string, string] => Boolean(f[1]));
+  const info = mediaUrl(c.infographic?.path);
+  const pdf = mediaUrl(c.syllabusPdf?.path);
+  const cover = mediaUrl(c.cover?.path);
+  const hasSyllabus = c.modules.length > 0;
+  const crumbs = [
+    { name: "Home", href: "/" },
+    { name: "Courses", href: "/courses" },
+    ...(category ? [{ name: category.name, href: `/categories/${category.slug}` }] : []),
+    { name: c.title },
+  ];
+  const enquireHref = `/contact?course=${encodeURIComponent(c.slug)}`;
+  const phone = settings.phone;
+
+  return (
+    <article>
+      {!preview && (
+        <>
+          <JsonLd data={courseLd(c, settings)} />
+          <JsonLd data={breadcrumbLd(crumbs.map((x) => ({ name: x.name, path: x.href ?? `/courses/${c.slug}` })))} />
+          {c.faqs.length > 0 && <JsonLd data={faqLd(c.faqs)} />}
+        </>
+      )}
+
+      <header className="border-b border-rule bg-surface">
+        <div className="wrap py-8 sm:py-12">
+          <Breadcrumbs items={crumbs.map((x) => (preview ? { name: x.name } : x))} />
+          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-end">
+            <div>
+              <h1 className="max-w-[22ch]">{c.title}</h1>
+              <p className="mt-4 max-w-[58ch] text-lg">{c.summary}</p>
+              {c.status === "unavailable" && (
+                <p role="status" className="mt-5 inline-block border-l-4 border-navy bg-white px-4 py-2 font-semibold text-navy">
+                  This course is not currently open for enrolment. Contact us to ask about upcoming batches.
+                </p>
+              )}
+            </div>
+            <div className="border border-navy bg-white p-5">
+              <Fee fee={c.fee} size="lg" />
+              <Link href={preview ? "#" : enquireHref} className="btn btn-primary mt-4 w-full">
+                Enquire about this course
+              </Link>
+              {phone && (
+                <a href={telHref(phone)} className="num mt-3 block text-center text-sm font-semibold">
+                  or call {phone}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
+        <div className="space-y-14">
+          {c.description && (
+            <section aria-labelledby="overview">
+              <SectionLabel>Overview</SectionLabel>
+              <h2 id="overview" className="sr-only">Course overview</h2>
+              <Markdown source={c.description} className="text-[1.08rem]" />
+            </section>
+          )}
+
+          {c.audience.length > 0 && (
+            <section aria-labelledby="audience">
+              <h2 id="audience">Who this course is for</h2>
+              <ul className="mt-4 list-disc space-y-1.5 pl-5">{c.audience.map((a) => <li key={a}>{a}</li>)}</ul>
+            </section>
+          )}
+
+          {c.outcomes.length > 0 && (
+            <section aria-labelledby="outcomes">
+              <h2 id="outcomes">What you will learn</h2>
+              <ul className="mt-4 list-disc space-y-1.5 pl-5">{c.outcomes.map((a) => <li key={a}>{a}</li>)}</ul>
+            </section>
+          )}
+
+          {hasSyllabus && (
+            <section aria-labelledby="syllabus" id="syllabus-section">
+              <h2 id="syllabus">Syllabus</h2>
+              <ol className="mt-5 divide-y divide-rule border-y border-rule">
+                {c.modules.map((m, i) => (
+                  <li key={m.id} className="grid grid-cols-[3rem_1fr] gap-x-2 py-5">
+                    <span className="num font-display text-lg font-extrabold text-brand">{String(i + 1).padStart(2, "0")}</span>
+                    <div>
+                      <h3>{m.title}{m.duration && <span className="ml-2 text-sm font-medium text-muted">· {m.duration}</span>}</h3>
+                      {m.description && <p className="mt-1 text-[0.97rem]">{m.description}</p>}
+                      {m.topics.length > 0 && (
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.97rem]">{m.topics.map((t, ti) => <li key={ti}>{t}</li>)}</ul>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {(info || pdf) && (
+            <section aria-labelledby="structure">
+              <h2 id="structure">Course structure</h2>
+              {info && (
+                <figure className="mt-5">
+                  <a href={info} target="_blank" rel="noopener noreferrer" className="block border border-rule">
+                    <Image src={info} alt={c.infographic?.alt || `${c.title} course structure`} width={1600} height={1200} sizes="(min-width:1024px) 720px, 100vw" className="h-auto w-full" />
+                    <span className="sr-only">Open the full-size infographic in a new tab</span>
+                  </a>
+                  <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                    <span>{c.infographic?.caption}</span>
+                    <a href={info} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold">
+                      View full size <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                  </figcaption>
+                </figure>
+              )}
+              {pdf && (
+                <a href={pdf} target="_blank" rel="noopener noreferrer" className="btn btn-secondary mt-5">
+                  <Download size={18} aria-hidden="true" /> Download syllabus (PDF)
+                </a>
+              )}
+            </section>
+          )}
+
+          {c.tools.length > 0 && (
+            <section aria-labelledby="tools">
+              <h2 id="tools">Tools covered</h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {c.tools.map((t) => <li key={t} className="border border-rule px-3 py-1 text-[0.95rem] font-semibold text-navy">{t}</li>)}
+              </ul>
+            </section>
+          )}
+
+          {c.trainerName && (
+            <section aria-labelledby="trainer">
+              <h2 id="trainer">Trainer</h2>
+              <p className="mt-3 font-display text-lg font-bold text-navy">{c.trainerName}</p>
+              {c.trainerBio && <p className="mt-1 max-w-[62ch]">{c.trainerBio}</p>}
+            </section>
+          )}
+
+          {c.faqs.length > 0 && (
+            <section aria-labelledby="faqs">
+              <h2 id="faqs" className="mb-5">Frequently asked questions</h2>
+              <FaqList items={c.faqs} />
+            </section>
+          )}
+
+          {related.length > 0 && (
+            <section aria-labelledby="related">
+              <h2 id="related" className="mb-5">Related courses</h2>
+              <CourseRows courses={related} />
+            </section>
+          )}
+        </div>
+
+        <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Course details">
+          {cover && (
+            <Image src={cover} alt={c.cover?.alt ?? ""} width={640} height={400} sizes="320px" className="mb-6 h-auto w-full border border-rule" />
+          )}
+          {shownFacts.length > 0 && (
+            <dl className="border-t border-navy">
+              {shownFacts.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3 border-b border-rule py-3 text-[0.95rem]">
+                  <dt className="font-semibold text-navy">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="mt-4 text-sm text-muted">Last updated {formatDate(c.updatedAt)}</p>
+        </aside>
+      </div>
+    </article>
+  );
+}
