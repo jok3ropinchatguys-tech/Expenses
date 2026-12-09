@@ -89,6 +89,9 @@ export function SettingsForm({ s, logoUrl }: { s: SiteSettings; logoUrl?: string
         {t("aboutHistory", "History (verified facts only)", s.about.history, { rows: 4, optional: true, hint: "Hidden when empty." })}
         {t("aboutFacilities", "Facilities (verified only)", s.about.facilities, { rows: 4, optional: true, hint: "Hidden when empty." })}
       </>)}
+      {section("Batches and seats", <>
+        {t("batches", "Upcoming batches", s.batches ?? "", { rows: 6, optional: true, hint: "One per line: 2026-01-12 | Course name | Timing | Seats left. Timing and seats are optional. Past dates hide automatically." })}
+      </>)}
       {section("Footer, SEO and privacy", <>
         {t("footerText", "Footer text", s.footerText, { optional: true })}
         {t("seoTitle", "Default SEO title", s.seo.title)}

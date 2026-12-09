@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [courses, cats] = await Promise.all([getPublicCourses(), getPublicCategories()]);
-  const fixed = ["/", "/about", "/courses", "/contact", "/faq", "/privacy-policy", "/terms"].map((p) => ({ url: absoluteUrl(p) }));
+  const fixed = ["/", "/about", "/courses", "/contact", "/course-finder", "/fee-comparison", "/batches", "/demo-class", "/faq", "/privacy-policy", "/terms"].map((p) => ({ url: absoluteUrl(p) }));
   return [
     ...fixed,
     ...cats.map((c) => ({ url: absoluteUrl(`/categories/${c.slug}`) })),

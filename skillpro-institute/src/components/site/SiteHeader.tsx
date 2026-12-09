@@ -9,6 +9,8 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Courses" },
   { href: "/about", label: "About" },
+  { href: "/batches", label: "Batches" },
+  { href: "/course-finder", label: "Course finder" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];

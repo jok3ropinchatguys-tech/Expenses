@@ -13,7 +13,7 @@ try:
     get = lambda p: urllib.request.urlopen("http://localhost:3200" + p).read()
     shutil.rmtree(OUT, ignore_errors=True)
     courses = sorted(set(re.findall(rb"%s/courses/([a-z0-9-]+)" % BASE.encode(), get(BASE + "/courses"))))
-    pages = ["", "courses", "faq", "about", "contact", "terms", "privacy-policy", "thank-you",
+    pages = ["", "courses", "faq", "about", "contact", "course-finder", "fee-comparison", "batches", "demo-class", "terms", "privacy-policy", "thank-you",
              "categories/accounting-taxation-payroll", "categories/office-productivity", "categories/combined-diploma-programs"]
     pages += ["courses/" + c.decode() for c in courses]
     for p in pages:

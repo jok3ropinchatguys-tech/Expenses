@@ -14,6 +14,8 @@ import { formatDate, telHref } from "@/lib/format";
 import { mediaUrl } from "@/lib/data";
 
 /** The public course page. Also used (with `preview`) by the admin to show unpublished drafts. */
+import { FeeCompare } from "@/components/site/FeeCompare";
+
 export function CourseView({
   course: c,
   settings,
@@ -177,6 +179,13 @@ export function CourseView({
             <section aria-labelledby="faqs">
               <h2 id="faqs" className="mb-5">Frequently asked questions</h2>
               <FaqList items={c.faqs} />
+            </section>
+          )}
+
+          {category?.slug === "combined-diploma-programs" && related.length > 1 && (
+            <section aria-labelledby="compare-h">
+              <h2 id="compare-h" className="mb-5">Combined vs separate fees</h2>
+              <FeeCompare combo={c} all={related} />
             </section>
           )}
 

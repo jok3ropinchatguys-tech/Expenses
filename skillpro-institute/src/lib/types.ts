@@ -184,6 +184,7 @@ export interface SiteSettings {
   footerText: string;
   seo: { title: string; description: string; ogImage?: MediaRef };
   enquiryNotice: string;
+  batches?: string; // one per line: yyyy-mm-dd | course | timing | seats left
   retentionContact: string;
 }
 

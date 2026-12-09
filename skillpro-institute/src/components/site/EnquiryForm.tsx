@@ -6,7 +6,7 @@ import { submitEnquiry, type EnquiryState } from "@/app/(site)/contact/actions";
 
 const initial: EnquiryState = { ok: false };
 
-export function EnquiryForm({ courses, defaultCourseId, notice }: { courses: { id: string; title: string }[]; defaultCourseId?: string; notice?: string }) {
+export function EnquiryForm({ courses, defaultCourseId, defaultMessage, notice }: { courses: { id: string; title: string }[]; defaultCourseId?: string; defaultMessage?: string; notice?: string }) {
   const [state, action, pending] = useActionState(submitEnquiry, initial);
   const v = state.values ?? {};
   const e = state.errors ?? {};
@@ -59,7 +59,7 @@ export function EnquiryForm({ courses, defaultCourseId, notice }: { courses: { i
       </div>
       <div>
         <label htmlFor="message" className="label">Message <span className="font-normal text-muted">(optional)</span></label>
-        <textarea id="message" name="message" rows={4} className="field" defaultValue={v.message} {...aria("message")} />
+        <textarea id="message" name="message" rows={4} className="field" defaultValue={v.message ?? defaultMessage} {...aria("message")} />
       </div>
       <div>
         <label className="flex items-start gap-3">

@@ -59,7 +59,7 @@ const schema = z.object({
   aboutIntro: text(4000), aboutMission: text(4000), aboutHistory: text(4000), aboutFacilities: text(4000),
   footerText: text(240),
   seoTitle: text(70), seoDescription: text(170),
-  enquiryNotice: text(240), retentionContact: text(200),
+  enquiryNotice: text(240), batches: text(4000), retentionContact: text(200),
   logoAlt: text(120),
 });
 
@@ -99,6 +99,7 @@ export async function saveSettings(_p: SettingsState, fd: FormData): Promise<Set
     footerText: d.footerText,
     seo: { ...prev.seo, title: d.seoTitle, description: d.seoDescription },
     enquiryNotice: d.enquiryNotice,
+    batches: d.batches,
     retentionContact: d.retentionContact,
   };
   try {

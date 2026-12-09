@@ -18,6 +18,8 @@ import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
 import { SAMPLE_TESTIMONIALS, TESTIMONIALS } from "@/lib/testimonials";
 import { motifFor, type Motif } from "@/lib/motif";
 import { formatMoney } from "@/lib/format";
+import { parseBatches } from "@/lib/batches";
+import { BatchList } from "@/components/site/BatchList";
 
 const STRIP: { icon: LucideIcon; label: string }[] = [
   { icon: GraduationCap, label: "Practical training" },
@@ -198,6 +200,24 @@ export default async function HomePage() {
       </section>
 
       {pricingGroups.some((g) => g.plans.length > 0) && <PricingSection groups={pricingGroups.filter((g) => g.plans.length > 0)} note={priceNote} />}
+
+      <section className="wrap py-14" aria-labelledby="tools-h">
+        <FadeIn>
+          <h2 id="tools-h" className="mb-8">Plan your learning</h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {[
+              { href: "/course-finder", t: "Find my course", d: "Answer 3 quick questions and get a suggestion." },
+              { href: "/fee-comparison", t: "Compare fees", d: "See what a combined program saves against separate courses." },
+              { href: "/demo-class", t: "Free demo class", d: "Try a class before you decide. Pick a time that suits you." },
+            ].map((x) => (
+              <Tilt key={x.href}><Link href={x.href} className="block h-full rounded-2xl border border-rule bg-white p-6 !no-underline transition hover:border-accent"><p className="text-xl font-bold text-navy">{x.t}</p><p className="mt-2 text-muted">{x.d}</p><span className="mt-4 inline-flex items-center gap-2 font-semibold text-accent">Open <ArrowRight size={16} aria-hidden="true" /></span></Link></Tilt>
+            ))}
+          </div>
+          <h3 className="mb-4 mt-12 text-xl">Next batches</h3>
+          <BatchList batches={parseBatches(s.batches ?? "")} limit={4} />
+          <p className="mt-4"><Link href="/batches" className="font-semibold">All batches →</Link></p>
+        </FadeIn>
+      </section>
 
       {/* Why learn here — only the institute's own, approved points */}
       {s.whyLearn.items.length > 0 && (
