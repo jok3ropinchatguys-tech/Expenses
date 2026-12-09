@@ -4,7 +4,7 @@ import { Download, ExternalLink } from "lucide-react";
 import type { Category, PublicCourse, SiteSettings } from "@/lib/types";
 import { Breadcrumbs, Fee, FaqList, JsonLd, SectionLabel } from "@/components/ui";
 import { CourseRows } from "./CourseRows";
-import { SyllabusTower } from "./SyllabusTower";
+import { CourseMotif } from "./CourseMotif";
 import { Tilt } from "./Tilt";
 import { Reveal3D } from "./Reveal3D";
 import { Markdown } from "@/lib/markdown";
@@ -188,7 +188,7 @@ export function CourseView({
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Course details">
-          {hasSyllabus && <SyllabusTower modules={c.modules.length} title={c.title} />}
+          <CourseMotif slug={c.slug} title={c.title} modules={c.modules.length} />
           {cover && (
             <Image src={cover} alt={c.cover?.alt ?? ""} width={640} height={400} sizes="320px" className="mb-6 h-auto w-full border border-rule" />
           )}
