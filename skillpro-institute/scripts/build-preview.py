@@ -32,3 +32,13 @@ for r, _, fs in os.walk(OUT):
             p = os.path.join(r, f); d = open(p, "rb").read(); n = pat.sub(b"next-assets/", d)
             if n != d: open(p, "wb").write(n)
 print(len(pages), "pages written to", os.path.normpath(OUT))
+# Sanity check: every asset referenced from the pages must exist (catches a stale server / mixed builds).
+missing = set()
+for r, _, fs in os.walk(OUT):
+    for f in fs:
+        if f == "index.html":
+            for ref in set(re.findall(rb'next-assets/static/[^"\\ )]+\.(?:js|css|woff2)', open(os.path.join(r, f), "rb").read())):
+                if not os.path.exists(os.path.join(OUT, ref.decode())): missing.add(ref.decode())
+if missing:
+    raise SystemExit("MISSING ASSETS: " + ", ".join(sorted(missing)[:5]))
+print("all referenced assets present")
