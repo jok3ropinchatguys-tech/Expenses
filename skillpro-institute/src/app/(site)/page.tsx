@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Calculator, FileSpreadsheet, FileText, GraduationCap, Laptop, Landmark, Layers, MessageCircle, Percent, Phone, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { getPublicCategories, getPublicCourses, getPublicFaqs, getSettings } from "@/lib/data";
 import { FaqList, FeeInline, JsonLd, SectionLabel } from "@/components/ui";
 import { CourseRows } from "@/components/site/CourseRows";
@@ -7,6 +8,23 @@ import { Markdown } from "@/lib/markdown";
 import { faqLd, organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 import { telHref } from "@/lib/format";
 import { Hero3D } from "@/components/site/Hero3D";
+import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section";
+import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
+import { SAMPLE_TESTIMONIALS, TESTIMONIALS } from "@/lib/testimonials";
+import { motifFor, type Motif } from "@/lib/motif";
+import { formatMoney } from "@/lib/format";
+
+const STRIP: { icon: LucideIcon; label: string }[] = [
+  { icon: GraduationCap, label: "Practical training" },
+  { icon: Award, label: "Certification" },
+  { icon: Users, label: "Career support" },
+  { icon: Laptop, label: "Flexible online batches" },
+  { icon: BookOpen, label: "Real-world scenarios" },
+  { icon: MessageCircle, label: "One-to-one catch-up" },
+  { icon: Percent, label: "Referral discount" },
+];
+const MOTIF_ICON: Record<Motif, LucideIcon> = { tally: Calculator, gst: Percent, "income-tax": FileText, tds: Landmark, payroll: Users, office: FileSpreadsheet, excel: FileSpreadsheet, stack: Layers };
+
 
 export const revalidate = 300;
 
@@ -18,8 +36,42 @@ export async function generateMetadata() {
 export default async function HomePage() {
   const [s, courses, categories, faqs] = await Promise.all([getSettings(), getPublicCourses(), getPublicCategories(), getPublicFaqs()]);
   const live = courses.filter((c) => c.status === "published");
-  const featured = live.filter((c) => c.featured).slice(0, 4);
-  const ledger = live.slice(0, 8);
+  const popular = [...live].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
+  const combinedSlug = categories.find((c) => c.slug === "combined-diploma-programs");
+  const isCombined = (c: (typeof live)[number]) => Boolean(combinedSlug && c.categoryId === combinedSlug.id);
+  const toPlan = (c: (typeof live)[number]): PricingPlan => ({
+    slug: c.slug,
+    name: c.title,
+    description: c.summary,
+    amount: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.amount : null,
+    currency: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.currency : "INR",
+    featured: c.featured,
+    facts: [
+      c.duration ? { icon: "clock" as const, text: c.duration } : null,
+      c.deliveryMode ? { icon: "mode" as const, text: c.deliveryMode } : null,
+      c.certificateInfo ? { icon: "cert" as const, text: c.certificateInfo } : null,
+    ].filter((x): x is NonNullable<typeof x> => x !== null),
+    includes: c.modules.slice(0, 4).map((m) => m.title),
+  });
+  const pick = (list: typeof live) => [...list].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3).map(toPlan);
+  const pricingGroups = [
+    { label: "Individual courses", plans: pick(live.filter((c) => !isCombined(c))) },
+    { label: "Combined programs", plans: pick(live.filter(isCombined)) },
+  ];
+  const priceNote = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" || c.fee.kind === "enquire" ? [c.fee.note] : [])).find(Boolean);
+  const amounts = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" ? [c.fee.amount] : []));
+  const stats = [
+    { value: String(live.length), label: "Programs" },
+    { value: String(live.filter(isCombined).length), label: "Combined diplomas" },
+    ...(amounts.length ? [{ value: formatMoney(Math.min(...amounts), "INR"), label: "Fees start from" }] : []),
+    { value: String(new Set(live.map((c) => c.certificateInfo).filter(Boolean)).size), label: "Certificate levels" },
+  ];
+  const preview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
+  const reviewsAreSamples = TESTIMONIALS.length < 3 && preview;
+  const reviews = TESTIMONIALS.length >= 3 ? TESTIMONIALS : reviewsAreSamples ? SAMPLE_TESTIMONIALS : [];
+  const words = s.hero.title.trim().split(/\s+/);
+  const head = words.slice(0, -3).join(" ");
+  const tail = words.slice(-3).join(" ");
   const outlineCourse = live.find((c) => c.featured && c.modules.length) ?? live.find((c) => c.modules.length);
   const homeFaqs = faqs.slice(0, 5);
   const phones = [s.phone, s.phoneSecondary].filter(Boolean);
@@ -30,112 +82,109 @@ export default async function HomePage() {
       <JsonLd data={websiteLd(s)} />
       {homeFaqs.length > 0 && <JsonLd data={faqLd(homeFaqs)} />}
 
-      {/* Hero: statement on the left, the real course/fee ledger on the right */}
-      <section className="border-b border-rule bg-white">
-        <div className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-16">
-          <div className="self-center">
-            {s.hero.eyebrow && <p className="folio">{s.hero.eyebrow}</p>}
-            <h1>{s.hero.title}</h1>
-            <p className="mt-5 max-w-[52ch] text-lg text-ink">{s.hero.summary}</p>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]">
+        <div className="wrap grid items-center gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
+          <div>
+            {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
+            <h1 className="!text-[clamp(2.2rem,1.3rem+3.6vw,3.9rem)] !leading-[1.08]">
+              {head} <mark className="rounded-sm bg-gold px-2 text-navy [box-decoration-break:clone]">{tail}</mark>
+            </h1>
+            <p className="mt-5 max-w-[50ch] text-lg text-ink">{s.hero.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/courses" className="btn btn-primary">
-                {s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link href="/contact" className="btn btn-secondary">
-                {s.hero.secondaryCta}
-              </Link>
+              <Link href="/courses" className="btn btn-gold !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/contact" className="btn btn-secondary !rounded-md">{s.hero.secondaryCta}</Link>
             </div>
             {phones.length > 0 && (
               <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
                 <Phone size={16} aria-hidden="true" className="text-brand" />
                 <span>Admissions &amp; enquiries:</span>
-                {phones.map((p) => (
-                  <a key={p} href={telHref(p)} className="num font-bold text-navy underline-offset-4 hover:underline">
-                    {p}
-                  </a>
-                ))}
+                {phones.map((p) => <a key={p} href={telHref(p)} className="num font-bold text-navy underline-offset-4 hover:underline">{p}</a>)}
               </p>
             )}
           </div>
-
-          <div className="self-stretch overflow-hidden border border-rule"><Hero3D /></div>
+          <div className="min-h-[360px] overflow-hidden rounded-2xl border border-white/80 bg-white/60 shadow-[0_20px_60px_-20px_rgba(16,36,62,0.35)] backdrop-blur"><Hero3D /></div>
         </div>
       </section>
 
-      {ledger.length > 0 && (
-        <section className="border-b border-rule bg-white py-10" aria-labelledby="ledger-h">
+      {/* Feature strip */}
+      <section aria-label="Highlights" className="relative z-10 -mt-1 bg-white">
+        <div className="wrap">
+          <ul className="grid grid-cols-2 divide-rule rounded-xl border border-rule bg-white py-5 shadow-sm sm:grid-cols-4 lg:grid-cols-7 lg:divide-x">
+            {STRIP.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex flex-col items-center gap-2 px-3 py-3 text-center">
+                <Icon size={30} aria-hidden="true" className="text-navy" />
+                <span className="font-display text-sm font-bold leading-tight text-navy">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Popular programs */}
+      {popular.length > 0 && (
+        <section className="section" aria-labelledby="popular-h">
           <div className="wrap">
-          {ledger.length > 0 && (
-            <div className="border border-navy">
-              <div className="flex items-baseline justify-between bg-navy px-5 py-3 text-white">
-                <h2 id="ledger-h" className="!text-base !font-bold !text-white">Programs &amp; fees</h2>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/75">Course ledger</span>
-              </div>
-              <ul className="grid px-5 md:grid-cols-2 md:gap-x-10">
-                {ledger.map((c) => (
-                  <li key={c.id} className="ledger-row">
-                    <Link href={`/courses/${c.slug}`} className="min-w-0 !text-navy no-underline hover:!text-brand">
-                      <span className="block truncate font-display font-bold">{c.title}</span>
-                      {c.duration && <span className="block truncate text-xs text-muted">{c.duration}</span>}
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="popular-h" className="flex items-center gap-4">Our popular programs <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+              <Link href="/courses" className="shrink-0 text-sm font-bold">View all programs →</Link>
+            </div>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {popular.map((c) => {
+                const m = motifFor(c.slug);
+                const Icon = MOTIF_ICON[m];
+                return (
+                  <li key={c.id}>
+                    <Link href={`/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-white text-ink no-underline shadow-sm transition-shadow hover:shadow-md">
+                      <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#10243e_0%,#1557b0_100%)]">
+                        <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#f5b800_0,transparent_35%)]" />
+                        <Icon size={46} strokeWidth={1.5} className="relative text-white" />
+                      </span>
+                      <span className="flex flex-1 flex-col p-4">
+                        <span className="font-display text-lg font-bold text-navy group-hover:text-brand">{c.title}</span>
+                        <span className="mt-1 line-clamp-2 text-sm text-muted">{c.summary}</span>
+                        <span className="mt-auto flex items-center justify-between pt-4 text-sm">
+                          <span className="text-muted">{c.duration}</span>
+                          <FeeInline fee={c.fee} />
+                        </span>
+                      </span>
                     </Link>
-                    <FeeInline fee={c.fee} />
                   </li>
-                ))}
-              </ul>
-              <div className="border-t-[3px] border-double border-navy px-5 py-3 text-sm">
-                <Link href="/courses" className="font-semibold">All courses and fee details →</Link>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Why choose: figures are computed from the live course data */}
+      <section className="bg-navy text-white" aria-labelledby="why-h">
+        <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+          <div>
+            <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+            <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
+            <Link href="/about" className="btn btn-gold mt-6 !rounded-md">Learn more</Link>
+          </div>
+          <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
+            {stats.map((st) => (
+              <div key={st.label} className="bg-navy px-4 py-6 text-center">
+                <dd className="num font-display text-3xl font-extrabold text-gold">{st.value}</dd>
+                <dt className="mt-1 text-sm text-white/85">{st.label}</dt>
               </div>
-            </div>
-          )}
-          </div>
-        </section>
-      )}
+            ))}
+          </dl>
+        </div>
+      </section>
 
-      {/* Course areas: ruled columns, not cards */}
-      {categories.length > 0 && (
-        <section className="section" aria-labelledby="areas-h">
-          <div className="wrap">
-            <SectionLabel n="01">Course areas</SectionLabel>
-            <h2 id="areas-h" className="max-w-[24ch]">Choose the part of the job you want to be good at</h2>
-            <div className="mt-10 grid gap-x-10 gap-y-10 border-t border-navy pt-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
-              {categories.map((cat, i) => (
-                <div key={cat.id} className={i === 0 ? "lg:pr-6" : ""}>
-                  <p className="num font-display text-sm font-bold text-brand">{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-1 !text-xl"><Link href={`/categories/${cat.slug}`} className="!text-navy no-underline hover:!text-brand">{cat.name}</Link></h3>
-                  {cat.description && <p className="mt-2 text-[0.95rem] text-muted">{cat.description}</p>}
-                  <ul className="mt-4 space-y-1.5 text-[0.95rem]">
-                    {cat.courses.slice(0, 6).map((c) => (
-                      <li key={c.id}><Link href={`/courses/${c.slug}`}>{c.title}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Featured: admin-selected courses only */}
-      {featured.length > 0 && (
-        <section className="section bg-surface" aria-labelledby="featured-h">
-          <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <SectionLabel n="02">Featured courses</SectionLabel>
-              <h2 id="featured-h">Where most learners begin</h2>
-              <p className="mt-4 max-w-[40ch] text-muted">Fees are shown as entered by the institute and may change; confirm the current fee when you enquire.</p>
-            </div>
-            <CourseRows courses={featured} showSummary />
-          </div>
-        </section>
-      )}
+      {pricingGroups.some((g) => g.plans.length > 0) && <PricingSection groups={pricingGroups.filter((g) => g.plans.length > 0)} note={priceNote} />}
 
       {/* Why learn here — only the institute's own, approved points */}
       {s.whyLearn.items.length > 0 && (
-        <section className="section" aria-labelledby="why-h">
+        <section className="section" aria-labelledby="whyl-h">
           <div className="wrap grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <SectionLabel n="03">Why learn here</SectionLabel>
-              <h2 id="why-h" className="max-w-[26ch]">{s.whyLearn.title}</h2>
+              <SectionLabel n="01">Why learn here</SectionLabel>
+              <h2 id="whyl-h" className="max-w-[26ch]">{s.whyLearn.title}</h2>
               <dl className="mt-8 divide-y divide-rule border-y border-rule">
                 {s.whyLearn.items.map((it) => (
                   <div key={it.id} className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
@@ -146,12 +195,22 @@ export default async function HomePage() {
               </dl>
             </div>
             {s.learningApproach.body && (
-              <div className="self-start bg-navy p-7 text-white">
+              <div className="self-start rounded-xl bg-navy p-7 text-white">
                 <h3 className="!text-white">{s.learningApproach.title}</h3>
                 <Markdown source={s.learningApproach.body} className="mt-4 !text-white/90 [&_strong]:!text-white" />
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {reviews.length >= 3 && (
+        <section className="bg-surface py-14" aria-labelledby="reviews-h">
+          <div className="wrap">
+            <h2 id="reviews-h" className="flex items-center gap-4">What our students say <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+            {reviewsAreSamples && <p className="mt-2 text-sm text-muted">Design preview: these cards are layout samples, not real reviews.</p>}
+          </div>
+          <StaggerTestimonials items={reviews} sample={reviewsAreSamples} />
         </section>
       )}
 
