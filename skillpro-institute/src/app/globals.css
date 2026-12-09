@@ -115,4 +115,8 @@
   .shine-text { color: var(--color-navy); background: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  /* The fee pop-up is user-triggered and brief, so it keeps its pop even with reduced motion. */
+  .fee-dialog[open] { animation: fee-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) !important; }
+  .fee-dialog::backdrop { animation: fee-fade 0.25s ease-out !important; }
+  .fee-dialog[open] .fee-glow { animation: fee-glow 1.6s ease-out 0.15s 2 !important; }
 }

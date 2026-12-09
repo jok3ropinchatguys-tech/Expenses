@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: skillpro-institute
+        working-directory: ${{ github.workspace }}
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       SUPABASE_URL: https://dvvpubmwhgdorcobzwkj.supabase.co
@@ -33,8 +33,10 @@ jobs:
           node-version: 22
       - run: npm i -g vercel@latest
       - name: Link (creates the Vercel project on first run)
+        working-directory: skillpro-institute
         run: vercel link --yes --project skill-pro-institute --token "$VERCEL_TOKEN"
       - name: Deploy to production
+        working-directory: skillpro-institute
         run: |
           vercel deploy --prod --yes --token "$VERCEL_TOKEN" \
             -b NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" -e NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
