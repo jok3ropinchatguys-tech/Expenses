@@ -1,0 +1,43 @@
+name: Deploy Skill Pro to Vercel
+
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   VERCEL_TOKEN               a token from vercel.com/account/tokens
+#   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API Keys → service_role (secret)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["skillpro-institute/**", ".github/workflows/vercel-deploy.yml"]
+
+concurrency: vercel-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skillpro-institute
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_URL: https://dvvpubmwhgdorcobzwkj.supabase.co
+      SUPABASE_ANON_KEY: sb_publishable_MuLbaOk6LuqQyfRYWU0vpA_U30dR8Oz
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check secrets
+        run: |
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::Add the VERCEL_TOKEN repository secret"; exit 1; }
+          [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] || echo "::warning::SUPABASE_SERVICE_ROLE_KEY is not set: the site will deploy in read-only seed mode (no admin, no enquiries)."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i -g vercel@latest
+      - name: Link (creates the Vercel project on first run)
+        run: vercel link --yes --project skill-pro-institute --token "$VERCEL_TOKEN"
+      - name: Deploy to production
+        run: |
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN" \
+            -b NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" -e NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
+            -b NEXT_PUBLIC_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" -e NEXT_PUBLIC_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            -e SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" | tee deploy.txt
+          echo "Deployed: $(tail -n1 deploy.txt)" >> "$GITHUB_STEP_SUMMARY"
