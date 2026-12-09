@@ -22,11 +22,15 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+const preview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
+
 const config: NextConfig = {
   poweredByHeader: false,
+  ...(preview ? { basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "", assetPrefix: process.env.NEXT_PUBLIC_BASE_PATH ?? "" } : {}),
   images: {
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
     formats: ["image/avif", "image/webp"],
+    unoptimized: preview,
   },
   experimental: { serverActions: { bodySizeLimit: "12mb" } },
   async headers() {

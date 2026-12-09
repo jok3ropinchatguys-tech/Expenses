@@ -13,6 +13,9 @@ const LINKS = [
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   return (
     <header className="relative z-30 border-b border-rule bg-white">
+      {process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1" && (
+        <p role="note" className="bg-[#fff4c2] px-5 py-2 text-center text-sm font-semibold text-navy">Static design preview — the enquiry form and admin panel are disabled here.</p>
+      )}
       {settings.announcement.show && settings.announcement.text && (
         <p className="bg-navy px-5 py-2 text-center text-sm font-semibold text-white">{settings.announcement.text}</p>
       )}

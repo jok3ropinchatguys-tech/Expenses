@@ -69,8 +69,8 @@ export function EnquiryForm({ courses, defaultCourseId, notice }: { courses: { i
         {err("consent")}
         {notice && <p className="hint mt-2">{notice}</p>}
       </div>
-      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending}>
-        {pending ? "Sending…" : "Send enquiry"}
+      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending || process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1"}>
+        {process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1" ? "Sending disabled in preview" : pending ? "Sending…" : "Send enquiry"}
       </button>
     </form>
   );
