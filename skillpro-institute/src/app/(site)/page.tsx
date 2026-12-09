@@ -6,6 +6,7 @@ import { CourseRows } from "@/components/site/CourseRows";
 import { Markdown } from "@/lib/markdown";
 import { faqLd, organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 import { telHref } from "@/lib/format";
+import { Hero3D } from "@/components/site/Hero3D";
 
 export const revalidate = 300;
 
@@ -31,7 +32,7 @@ export default async function HomePage() {
 
       {/* Hero: statement on the left, the real course/fee ledger on the right */}
       <section className="border-b border-rule bg-white">
-        <div className="wrap grid gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
+        <div className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-16">
           <div className="self-center">
             {s.hero.eyebrow && <p className="folio">{s.hero.eyebrow}</p>}
             <h1>{s.hero.title}</h1>
@@ -57,13 +58,20 @@ export default async function HomePage() {
             )}
           </div>
 
+          <div className="self-stretch overflow-hidden border border-rule"><Hero3D /></div>
+        </div>
+      </section>
+
+      {ledger.length > 0 && (
+        <section className="border-b border-rule bg-white py-10" aria-labelledby="ledger-h">
+          <div className="wrap">
           {ledger.length > 0 && (
-            <aside aria-labelledby="ledger-h" className="self-center border border-navy">
+            <div className="border border-navy">
               <div className="flex items-baseline justify-between bg-navy px-5 py-3 text-white">
                 <h2 id="ledger-h" className="!text-base !font-bold !text-white">Programs &amp; fees</h2>
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/75">Course ledger</span>
               </div>
-              <ul className="px-5">
+              <ul className="grid px-5 md:grid-cols-2 md:gap-x-10">
                 {ledger.map((c) => (
                   <li key={c.id} className="ledger-row">
                     <Link href={`/courses/${c.slug}`} className="min-w-0 !text-navy no-underline hover:!text-brand">
@@ -77,10 +85,11 @@ export default async function HomePage() {
               <div className="border-t-[3px] border-double border-navy px-5 py-3 text-sm">
                 <Link href="/courses" className="font-semibold">All courses and fee details →</Link>
               </div>
-            </aside>
+            </div>
           )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* Course areas: ruled columns, not cards */}
       {categories.length > 0 && (
