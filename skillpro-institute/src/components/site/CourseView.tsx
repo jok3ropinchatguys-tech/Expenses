@@ -73,7 +73,7 @@ export function CourseView({
               )}
             </div>
             <Tilt><div className="border border-navy bg-white p-5">
-              <Fee fee={c.fee} size="lg" />
+              <Fee fee={c.fee} size="lg" course={{ slug: c.slug, title: c.title }} />
               <Link href={preview ? "#" : enquireHref} className="btn btn-primary mt-4 w-full">
                 Enquire about this course
               </Link>

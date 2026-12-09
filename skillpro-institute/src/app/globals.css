@@ -93,7 +93,26 @@
   .ledger-row { @apply grid items-baseline gap-x-4 border-b border-rule py-3; grid-template-columns: 1fr auto; }
 }
 
+.fee-dialog[open] { animation: fee-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.fee-dialog::backdrop { background: rgba(16, 36, 62, 0.55); backdrop-filter: blur(3px); animation: fee-fade 0.25s ease-out; }
+.fee-dialog[open] .fee-glow { animation: fee-glow 1.6s ease-out 0.15s 2; }
+@keyframes fee-pop { from { opacity: 0; transform: translateY(14px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes fee-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fee-glow { 0% { box-shadow: 0 0 0 0 rgba(47, 128, 237, 0.55); } 70% { box-shadow: 0 0 0 14px rgba(47, 128, 237, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 128, 237, 0); } }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes drift { 0% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(18px, -24px) rotate(25deg); } 100% { transform: translate(0, 0) rotate(0deg); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.float-y { animation: float-y 4.5s ease-in-out infinite; }
+.drift { animation: drift 14s ease-in-out infinite; }
+.marquee-track { animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.shine-text { background: linear-gradient(100deg, #10243e 30%, #2f80ed 50%, #10243e 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .float-y, .drift, .marquee-track, .shine-text { animation: none !important; }
+  .shine-text { color: var(--color-navy); background: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }

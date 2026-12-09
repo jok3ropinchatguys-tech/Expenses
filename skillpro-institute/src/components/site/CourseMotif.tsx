@@ -123,7 +123,7 @@ function voucher(g: G, W: number, H: number, kind: string, progress: number) {
   rr(g, 0, 0, W, 86, 18, BLUE); g.fillStyle = BLUE; g.fillRect(0, 50, W, 36);
   txt(g, kind.toUpperCase(), 32, 44, 34, "#fff", 800);
   txt(g, "VOUCHER", W - 32, 44, 22, "#bcd3f6", 700, "right");
-  txt(g, "Particulars", 32, 128, 22, "#5a6f8d", 700); txt(g, "Dr", W - 150, 128, 22, "#5a6f8d", 700, "right"); txt(g, "Cr", W - 36, 128, 22, "#5a6f8d", 700, "right");
+  txt(g, "Particulars", 32, 128, 22, "#5a6f8d", 700); txt(g, "Debit", W - 140, 128, 22, "#5a6f8d", 700, "right"); txt(g, "Credit", W - 36, 128, 22, "#5a6f8d", 700, "right");
   for (let i = 0; i < 5; i++) {
     const y = 170 + i * 58, k = clamp01(progress * 6 - i);
     g.fillStyle = LINE; g.fillRect(32, y + 28, W - 64, 2);
@@ -132,7 +132,7 @@ function voucher(g: G, W: number, H: number, kind: string, progress: number) {
     rr(g, W - 80, y, 44 * k * (i % 2 ? 1 : 0), 16, 8, BLUE);
   }
   rr(g, 32, H - 92, W - 64, 56, 12, PALE);
-  txt(g, "Dr  =  Cr", W / 2, H - 64, 26, BLUE, 800, "center");
+  txt(g, "Debit  =  Credit", W / 2, H - 64, 26, BLUE, 800, "center");
 }
 
 const builders: Record<Exclude<Motif, "stack">, Builder> = {
@@ -164,12 +164,12 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
     };
   },
 
-  /** GST flow: tax collected by the seller is paid to the government, which credits the buyer (ITC). */
+  /** Goods and Services Tax flow: tax collected by the seller is paid to the government, which credits the buyer (input tax credit). */
   gst: (THREE, scene) => {
-    const spots = { Seller: [-2.1, -1.0], Buyer: [2.1, -1.0], Govt: [0, 1.55] } as const;
+    const spots = { Seller: [-2.1, -1.0], Buyer: [2.1, -1.0], Government: [0, 1.55] } as const;
     const pts = Object.fromEntries(
       Object.entries(spots).map(([name, [x, y]]) => {
-        const d = coin(THREE, name === "Govt" ? "Govt" : name, 0.62);
+        const d = coin(THREE, name, 0.62);
         d.position.set(x, y, 0);
         scene.add(d);
         return [name, new THREE.Vector3(x, y, 0)];
@@ -179,8 +179,8 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
       new THREE.CatmullRomCurve3([a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, bend, 0.6)), b]);
     const flows = [
       { curve: mk(pts.Seller, pts.Buyer, -0.5), color: 0x5b8fdc },
-      { curve: mk(pts.Seller, pts.Govt, 0.2), color: 0x10243e },
-      { curve: mk(pts.Govt, pts.Buyer, 0.2), color: 0x1557b0 },
+      { curve: mk(pts.Seller, pts.Government, 0.2), color: 0x10243e },
+      { curve: mk(pts.Government, pts.Buyer, 0.2), color: 0x1557b0 },
     ];
     flows.forEach((f) => scene.add(new THREE.Mesh(new THREE.TubeGeometry(f.curve, 48, 0.025, 8), new THREE.MeshBasicMaterial({ color: 0xaac4ec }))));
     const packets = flows.flatMap((f) => [0, 1, 2].map((k) => ({ f, k, m: new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 16), mat(THREE, f.color)) })));
@@ -206,7 +206,7 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
       const cyc = (t % 9) / 9;
       rr(g, 0, 0, W, H, 20, "#fff");
       rr(g, 0, 0, W, 104, 20, BLUE); g.fillStyle = BLUE; g.fillRect(0, 60, W, 44);
-      txt(g, "ITR", 36, 52, 46, "#fff", 800); txt(g, "Income Tax Return", W - 36, 52, 24, "#bcd3f6", 700, "right");
+      txt(g, "Income Tax Return", 36, 52, 38, "#fff", 800);
       rows.forEach((r, i) => {
         const y = 170 + i * 104, k = ease(clamp01((cyc - i * 0.15) / 0.15));
         txt(g, r, 36, y, 28, INK, 800);
@@ -224,10 +224,10 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
     }, true);
     const side = (label: string) => panel(THREE, 1.8, 2.4, (g, W, H) => {
       rr(g, 0, 0, W, H, 18, "#f4f8fe"); rr(g, 0, 0, W, 84, 18, MID); g.fillStyle = MID; g.fillRect(0, 50, W, 34);
-      txt(g, label, 30, 42, 34, "#fff", 800);
+      txt(g, label, 30, 42, label.length > 10 ? 24 : 34, "#fff", 800);
       for (let i = 0; i < 6; i++) rr(g, 30, 130 + i * 52, W - 60 - (i % 3) * 70, 14, 7, LINE);
     });
-    const a = side("Form 16"), b = side("AIS");
+    const a = side("Form 16"), b = side("Annual Information Statement");
     a.mesh.position.set(-1.9, 0.35, -0.9); a.mesh.rotation.y = 0.4;
     b.mesh.position.set(1.95, -0.25, -0.7); b.mesh.rotation.y = -0.4;
     scene.add(main.mesh, a.mesh, b.mesh);
@@ -249,11 +249,11 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
     src.mesh.position.set(X, 2.0, 0);
     const payee = lab("Payee receives", "#e6effb", INK, 2.8);
     payee.mesh.position.set(X, -1.85, 0);
-    const govt = lab("Govt (TDS)", BLUE, "#fff", 2.2);
+    const govt = lab("Government", BLUE, "#fff", 2.2);
     govt.mesh.position.set(2.0, -0.55, 0);
     const gate = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.04, 12, 64), mat(THREE, 0x1557b0));
     gate.rotation.x = Math.PI / 2; gate.position.set(X, 0.55, 0);
-    const gateTxt = panel(THREE, 1.0, 0.46, (g, W, H) => { rr(g, 0, 0, W, H, 22, PALE); txt(g, "TDS", W / 2, H / 2 + 2, 38, BLUE, 800, "center"); });
+    const gateTxt = panel(THREE, 1.0, 0.46, (g, W, H) => { rr(g, 0, 0, W, H, 22, PALE); txt(g, "Deduct", W / 2, H / 2 + 2, 34, BLUE, 800, "center"); });
     gateTxt.mesh.position.set(X + 1.35, 0.9, 0.1);
     scene.add(src.mesh, payee.mesh, govt.mesh, gate, gateTxt.mesh);
     const N = 8;
@@ -287,7 +287,7 @@ const builders: Record<Exclude<Motif, "stack">, Builder> = {
         txt(g, String(l), 28, y, 24, INK, 800);
         rr(g, 28, y + 26, W - 56, 14, 7, PALE); rr(g, 28, y + 26, (W - 56) * Number(f), 14, 7, i === 2 ? INK : accent);
       });
-      ["PF", "ESI"].forEach((c, i) => { rr(g, 28 + i * 112, H - 90, 96, 46, 12, PALE); txt(g, c, 76 + i * 112, H - 66, 24, BLUE, 800, "center"); });
+      ["Provident Fund", "State Insurance"].forEach((c, i) => { rr(g, 28 + i * 214, H - 90, 202, 46, 12, PALE); txt(g, c, 129 + i * 214, H - 66, 20, BLUE, 800, "center"); });
     });
     const accents = [BLUE, MID, INK];
     const slips = accents.map((a) => { const s = slip(a); scene.add(s.mesh); return s; });
@@ -409,9 +409,9 @@ function build(motif: Exclude<Motif, "stack">) {
 
 const LABEL: Record<Motif, string> = {
   tally: "3D animation: a fan of Tally vouchers, the front one filling in line by line",
-  gst: "3D animation: GST flowing between seller, buyer and government",
+  gst: "3D animation: Goods and Services Tax flowing between seller, buyer and government",
   "income-tax": "3D animation: an income tax return completing itself and being stamped filed",
-  tds: "3D animation: payments passing a gate where TDS is diverted to the government",
+  tds: "3D animation: payments passing a gate where Tax Deducted at Source is diverted to the government",
   payroll: "3D animation: payslips orbiting a salary coin",
   office: "3D animation: Word, Excel and PowerPoint style windows floating in depth",
   excel: "3D animation: a spreadsheet floor whose columns rise and fall like a live chart",

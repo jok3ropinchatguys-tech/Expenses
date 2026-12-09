@@ -12,6 +12,7 @@ import { CountUp } from "@/components/site/CountUp";
 import { Spotlight } from "@/components/site/Spotlight";
 import { Magnetic } from "@/components/site/Magnetic";
 import { Tilt } from "@/components/site/Tilt";
+import { FadeIn } from "@/components/site/FadeIn";
 import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section";
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
 import { SAMPLE_TESTIMONIALS, TESTIMONIALS } from "@/lib/testimonials";
@@ -50,6 +51,7 @@ export default async function HomePage() {
     amount: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.amount : null,
     currency: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.currency : "INR",
     featured: c.featured,
+    fee: c.fee,
     facts: [
       c.duration ? { icon: "clock" as const, text: c.duration } : null,
       c.deliveryMode ? { icon: "mode" as const, text: c.deliveryMode } : null,
@@ -87,12 +89,19 @@ export default async function HomePage() {
       {homeFaqs.length > 0 && <JsonLd data={faqLd(homeFaqs)} />}
 
       {/* Hero */}
-      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]"><section>
+      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="drift absolute left-[6%] top-[14%] h-24 w-24 rounded-full border-[10px] border-accent/15" />
+        <span className="drift absolute right-[8%] top-[10%] h-14 w-14 rounded-xl bg-accent/10 [animation-delay:-4s]" />
+        <span className="drift absolute bottom-[12%] left-[44%] h-10 w-10 rounded-full bg-brand/10 [animation-delay:-8s]" />
+        <span className="drift absolute bottom-[8%] right-[26%] h-20 w-20 rotate-12 rounded-2xl border-[8px] border-brand/10 [animation-delay:-2s]" />
+      </div>
+      <section className="relative">
         <div className="wrap grid items-center gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
           <div>
             {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
             <h1 className="!text-[clamp(2.2rem,1.3rem+3.6vw,3.9rem)] !leading-[1.08]">
-              {head} <mark className="rounded-sm bg-[#cfe1fa] px-2 text-navy [box-decoration-break:clone]">{tail}</mark>
+              {head} <mark className="rounded-sm bg-[#cfe1fa] px-2 text-navy [box-decoration-break:clone]"><span className="shine-text">{tail}</span></mark>
             </h1>
             <p className="mt-5 max-w-[50ch] text-lg text-ink">{s.hero.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -111,15 +120,23 @@ export default async function HomePage() {
         </div>
       </section></Spotlight>
 
+      {live.length > 0 && (
+        <div aria-hidden="true" className="marquee overflow-hidden border-y border-rule bg-white py-3">
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-bold uppercase tracking-[0.14em] text-brand">
+            {[...live, ...live].map((c, i) => <span key={i} className="flex items-center gap-10">{c.title}<span className="h-1.5 w-1.5 rounded-full bg-accent" /></span>)}
+          </div>
+        </div>
+      )}
+
       {/* Feature strip */}
       <section aria-label="Highlights" className="relative z-10 -mt-1 bg-white">
         <div className="wrap">
           <ul className="grid grid-cols-2 divide-rule rounded-xl border border-rule bg-white py-5 shadow-sm sm:grid-cols-4 lg:grid-cols-7 lg:divide-x">
-            {STRIP.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex flex-col items-center gap-2 px-3 py-3 text-center">
-                <Icon size={30} aria-hidden="true" className="text-navy" />
+            {STRIP.map(({ icon: Icon, label }, i) => (
+              <FadeIn as="li" key={label} delay={i * 70} className="group flex flex-col items-center gap-2 px-3 py-3 text-center">
+                <Icon size={30} aria-hidden="true" className="text-navy transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:text-brand" />
                 <span className="font-display text-sm font-bold leading-tight text-navy">{label}</span>
-              </li>
+              </FadeIn>
             ))}
           </ul>
         </div>
@@ -134,26 +151,26 @@ export default async function HomePage() {
               <Link href="/courses" className="shrink-0 text-sm font-bold">View all programs →</Link>
             </div>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {popular.map((c) => {
+              {popular.map((c, idx) => {
                 const m = motifFor(c.slug);
                 const Icon = MOTIF_ICON[m];
                 return (
-                  <li key={c.id}>
+                  <FadeIn as="li" key={c.id} delay={idx * 90}>
                     <Tilt max={6} className="h-full"><Link href={`/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-white text-ink no-underline shadow-sm transition-shadow hover:shadow-md">
                       <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#10243e_0%,#1557b0_100%)]">
                         <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#2f80ed_0,transparent_35%)]" />
-                        <Icon size={46} strokeWidth={1.5} className="relative text-white" />
+                        <Icon size={46} strokeWidth={1.5} className="float-y relative text-white" />
                       </span>
                       <span className="flex flex-1 flex-col p-4">
                         <span className="font-display text-lg font-bold text-navy group-hover:text-brand">{c.title}</span>
                         <span className="mt-1 line-clamp-2 text-sm text-muted">{c.summary}</span>
                         <span className="mt-auto flex items-center justify-between pt-4 text-sm">
                           <span className="text-muted">{c.duration}</span>
-                          <FeeInline fee={c.fee} />
+                          <FeeInline fee={c.fee} course={{ slug: c.slug, title: c.title }} />
                         </span>
                       </span>
                     </Link></Tilt>
-                  </li>
+                  </FadeIn>
                 );
               })}
             </ul>
@@ -163,7 +180,7 @@ export default async function HomePage() {
 
       {/* Why choose: figures are computed from the live course data */}
       <section className="bg-navy text-white" aria-labelledby="why-h">
-        <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <FadeIn className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
             <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
             <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
@@ -177,7 +194,7 @@ export default async function HomePage() {
               </div>
             ))}
           </dl>
-        </div>
+        </FadeIn>
       </section>
 
       {pricingGroups.some((g) => g.plans.length > 0) && <PricingSection groups={pricingGroups.filter((g) => g.plans.length > 0)} note={priceNote} />}

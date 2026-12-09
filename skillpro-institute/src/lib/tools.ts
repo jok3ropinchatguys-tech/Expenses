@@ -7,9 +7,9 @@ const T = {
   excel: { name: "Microsoft Excel", file: "excel" },
   word: { name: "Microsoft Word", file: "word" },
   powerpoint: { name: "Microsoft PowerPoint", file: "powerpoint" },
-  gst: { name: "GST Portal", file: "gst" },
-  it: { name: "Income Tax e-Filing", file: "income-tax" },
-  tds: { name: "TRACES (TDS)", file: "traces" },
+  gst: { name: "Goods and Services Tax Portal", file: "gst" },
+  it: { name: "Income Tax e-Filing Portal", file: "income-tax" },
+  tds: { name: "Tax Deducted at Source Portal (TRACES)", file: "traces" },
 } satisfies Record<string, Tool>;
 
 /** Software/portals each course teaches. Names only; logo files are optional (public/logos/<file>.svg|png). */

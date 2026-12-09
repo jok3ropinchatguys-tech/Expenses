@@ -5,6 +5,8 @@ import { Award, CheckCheck, Clock, Laptop } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import { useRef, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { FeeButton } from "@/components/site/FeeButton";
+import type { PublicFee } from "@/lib/types";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 
 export interface PricingPlan {
@@ -14,6 +16,7 @@ export interface PricingPlan {
   amount: number | null; // null = "contact us"
   currency: string;
   featured: boolean;
+  fee?: PublicFee;
   facts: { icon: "clock" | "mode" | "cert"; text: string }[];
   includes: string[];
 }
@@ -73,7 +76,9 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
                 <p className="text-sm text-muted">{p.description}</p>
                 <div className="flex items-baseline pt-2">
                   {p.amount != null ? (
-                    <NumberFlow value={p.amount} locales="en-IN" format={{ style: "currency", currency: p.currency, maximumFractionDigits: 0 }} className="font-display text-4xl font-extrabold text-navy" />
+                    <FeeButton fee={p.fee ?? { kind: "exact", amount: p.amount, currency: p.currency }} course={{ slug: p.slug, title: p.name }} className="px-2">
+                      <NumberFlow value={p.amount} locales="en-IN" format={{ style: "currency", currency: p.currency, maximumFractionDigits: 0 }} className="font-display text-4xl font-extrabold text-navy" />
+                    </FeeButton>
                   ) : (
                     <span className="font-display text-xl font-bold text-navy">Contact us for fee</span>
                   )}

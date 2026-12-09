@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: "Courses",
-  description: "All courses at Skill Pro Institute of Technology — Tally Prime, GST, Income Tax, TDS, Payroll, Microsoft Office, Advanced Excel and combined diploma programs.",
+  description: "All courses at Skill Pro Institute of Technology — Tally Prime, Goods and Services Tax, Income Tax, Tax Deducted at Source, Payroll, Microsoft Office, Advanced Excel and combined diploma programs.",
   path: "/courses",
 });
 

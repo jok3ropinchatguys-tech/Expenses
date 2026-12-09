@@ -1,3 +1,4 @@
+import { FeeButton } from "@/components/site/FeeButton";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicFee } from "@/lib/types";
@@ -36,7 +37,7 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
 }
 
 /** Public fee presentation. Never shows 0, placeholders, or a strike-through without a real original price. */
-export function Fee({ fee, size = "md", showNote = true }: { fee: PublicFee; size?: "sm" | "md" | "lg"; showNote?: boolean }) {
+export function Fee({ fee, size = "md", showNote = true, course }: { fee: PublicFee; size?: "sm" | "md" | "lg"; showNote?: boolean; course?: { slug: string; title: string } }) {
   if (fee.kind === "none") return null;
   const big = size === "lg" ? "text-4xl" : size === "md" ? "text-2xl" : "text-lg";
   if (fee.kind === "enquire") {
@@ -51,7 +52,11 @@ export function Fee({ fee, size = "md", showNote = true }: { fee: PublicFee; siz
     <div>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         {fee.kind === "starting" && <span className="text-sm font-semibold text-muted">Starting from</span>}
-        <span className={`num font-display font-extrabold text-navy ${big}`}>{formatMoney(fee.amount, fee.currency)}</span>
+        {course ? (
+          <FeeButton fee={fee} course={course}><span className={`num font-display font-extrabold text-navy ${big}`}>{formatMoney(fee.amount, fee.currency)}</span></FeeButton>
+        ) : (
+          <span className={`num font-display font-extrabold text-navy ${big}`}>{formatMoney(fee.amount, fee.currency)}</span>
+        )}
         {fee.originalAmount != null && (
           <span className="num text-base text-muted">
             <span className="sr-only">Original price </span>
@@ -67,14 +72,15 @@ export function Fee({ fee, size = "md", showNote = true }: { fee: PublicFee; siz
 }
 
 /** Compact one-line fee used inside ledger rows. */
-export function FeeInline({ fee }: { fee: PublicFee }) {
+export function FeeInline({ fee, course }: { fee: PublicFee; course?: { slug: string; title: string } }) {
   if (fee.kind === "exact" || fee.kind === "starting") {
-    return (
+    const inner = (
       <span className="num font-display font-extrabold text-navy">
         {fee.kind === "starting" && <span className="mr-1 text-xs font-semibold text-muted">from</span>}
         {formatMoney(fee.amount, fee.currency)}
       </span>
     );
+    return course ? <FeeButton fee={fee} course={course} className="px-1.5 py-0.5">{inner}</FeeButton> : inner;
   }
   if (fee.kind === "enquire") return <span className="text-sm font-semibold text-muted">Enquire for fee</span>;
   return null;

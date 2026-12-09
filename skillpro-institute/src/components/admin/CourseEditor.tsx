@@ -249,7 +249,7 @@ export function CourseEditor({
                 <Field id="offerEnd" label="Offer ends" optional error={e("offerEnd")}><input id="offerEnd" name="offerEnd" type="date" className="field" value={offerEnd} onChange={(ev) => setOfferEnd(ev.target.value)} {...describe("offerEnd", e("offerEnd"))} /></Field>
               </div>
               <Field id="paymentInfo" label="Payment / instalment information" optional><textarea id="paymentInfo" name="paymentInfo" rows={2} className="field" value={payInfo} onChange={(ev) => setPayInfo(ev.target.value)} /></Field>
-              <Field id="priceNote" label="Fee or tax note" optional hint="Do not assume GST treatment, tax inclusion or instalments: state them only if true."><textarea id="priceNote" name="priceNote" rows={2} className="field" value={priceNote} onChange={(ev) => setPriceNote(ev.target.value)} /></Field>
+              <Field id="priceNote" label="Fee or tax note" optional hint="Do not assume Goods and Services Tax treatment, tax inclusion or instalments: state them only if true."><textarea id="priceNote" name="priceNote" rows={2} className="field" value={priceNote} onChange={(ev) => setPriceNote(ev.target.value)} /></Field>
               <Field id="priceReviewedAt" label="Last price review (internal)" optional hint="Not shown publicly. Updated automatically when the fee changes."><input id="priceReviewedAt" name="priceReviewedAt" type="date" className="field" defaultValue={initial?.priceReviewedAt ?? ""} /></Field>
             </div>
             <aside aria-label="Public fee preview" className="self-start border border-navy p-4">

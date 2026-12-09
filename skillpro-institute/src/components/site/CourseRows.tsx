@@ -21,7 +21,7 @@ export function CourseRows({ courses, showSummary = false }: { courses: PublicCo
               {showSummary && <span className="mt-1 block max-w-[60ch] text-[0.95rem]">{c.summary}</span>}
             </span>
             <span className="text-right">
-              <FeeInline fee={c.fee} />
+              <FeeInline fee={c.fee} course={{ slug: c.slug, title: c.title }} />
             </span>
           </Link>
         </li>
