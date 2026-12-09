@@ -4,6 +4,9 @@ import { Download, ExternalLink } from "lucide-react";
 import type { Category, PublicCourse, SiteSettings } from "@/lib/types";
 import { Breadcrumbs, Fee, FaqList, JsonLd, SectionLabel } from "@/components/ui";
 import { CourseRows } from "./CourseRows";
+import { SyllabusTower } from "./SyllabusTower";
+import { Tilt } from "./Tilt";
+import { Reveal3D } from "./Reveal3D";
 import { Markdown } from "@/lib/markdown";
 import { breadcrumbLd, courseLd, faqLd } from "@/lib/seo";
 import { formatDate, telHref } from "@/lib/format";
@@ -68,7 +71,7 @@ export function CourseView({
                 </p>
               )}
             </div>
-            <div className="border border-navy bg-white p-5">
+            <Tilt><div className="border border-navy bg-white p-5">
               <Fee fee={c.fee} size="lg" />
               <Link href={preview ? "#" : enquireHref} className="btn btn-primary mt-4 w-full">
                 Enquire about this course
@@ -78,7 +81,7 @@ export function CourseView({
                   or call {phone}
                 </a>
               )}
-            </div>
+            </div></Tilt>
           </div>
         </div>
       </header>
@@ -112,7 +115,7 @@ export function CourseView({
               <h2 id="syllabus">Syllabus</h2>
               <ol className="mt-5 divide-y divide-rule border-y border-rule">
                 {c.modules.map((m, i) => (
-                  <li key={m.id} className="grid grid-cols-[3rem_1fr] gap-x-2 py-5">
+                  <Reveal3D key={m.id} delay={Math.min(i, 4) * 60} className="grid grid-cols-[3rem_1fr] gap-x-2 py-5">
                     <span className="num font-display text-lg font-extrabold text-brand">{String(i + 1).padStart(2, "0")}</span>
                     <div>
                       <h3>{m.title}{m.duration && <span className="ml-2 text-sm font-medium text-muted">· {m.duration}</span>}</h3>
@@ -121,7 +124,7 @@ export function CourseView({
                         <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.97rem]">{m.topics.map((t, ti) => <li key={ti}>{t}</li>)}</ul>
                       )}
                     </div>
-                  </li>
+                  </Reveal3D>
                 ))}
               </ol>
             </section>
@@ -185,6 +188,7 @@ export function CourseView({
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Course details">
+          {hasSyllabus && <SyllabusTower modules={c.modules.length} title={c.title} />}
           {cover && (
             <Image src={cover} alt={c.cover?.alt ?? ""} width={640} height={400} sizes="320px" className="mb-6 h-auto w-full border border-rule" />
           )}
