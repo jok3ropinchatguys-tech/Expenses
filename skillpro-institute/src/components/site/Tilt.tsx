@@ -10,7 +10,7 @@ export function Tilt({ children, className = "", max = 7 }: { children: ReactNod
     <div style={{ perspective: "900px" }} className={className}>
       <div
         ref={ref}
-        className="relative transition-transform duration-150 ease-out [transform-style:preserve-3d] will-change-transform"
+        className="group relative h-full transition-transform duration-150 ease-out [transform-style:preserve-3d] will-change-transform"
         onPointerMove={(e) => {
           if (!ok() || !ref.current) return;
           const r = ref.current.getBoundingClientRect();
@@ -23,7 +23,7 @@ export function Tilt({ children, className = "", max = 7 }: { children: ReactNod
         onPointerLeave={() => ref.current && (ref.current.style.transform = "")}
       >
         {children}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 hover:opacity-100" style={{ background: "radial-gradient(circle at var(--sx,50%) var(--sy,50%), rgba(47,128,237,0.10), transparent 55%)" }} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100" style={{ background: "radial-gradient(circle at var(--sx,50%) var(--sy,50%), rgba(47,128,237,0.10), transparent 55%)" }} />
       </div>
     </div>
   );

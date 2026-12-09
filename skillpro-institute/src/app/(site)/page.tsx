@@ -8,6 +8,10 @@ import { Markdown } from "@/lib/markdown";
 import { faqLd, organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 import { telHref } from "@/lib/format";
 import { Hero3D } from "@/components/site/Hero3D";
+import { CountUp } from "@/components/site/CountUp";
+import { Spotlight } from "@/components/site/Spotlight";
+import { Magnetic } from "@/components/site/Magnetic";
+import { Tilt } from "@/components/site/Tilt";
 import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section";
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
 import { SAMPLE_TESTIMONIALS, TESTIMONIALS } from "@/lib/testimonials";
@@ -61,10 +65,10 @@ export default async function HomePage() {
   const priceNote = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" || c.fee.kind === "enquire" ? [c.fee.note] : [])).find(Boolean);
   const amounts = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" ? [c.fee.amount] : []));
   const stats = [
-    { value: String(live.length), label: "Programs" },
-    { value: String(live.filter(isCombined).length), label: "Combined diplomas" },
-    ...(amounts.length ? [{ value: formatMoney(Math.min(...amounts), "INR"), label: "Fees start from" }] : []),
-    { value: String(new Set(live.map((c) => c.certificateInfo).filter(Boolean)).size), label: "Certificate levels" },
+    { value: live.length, label: "Programs", currency: undefined as string | undefined },
+    { value: live.filter(isCombined).length, label: "Combined diplomas", currency: undefined as string | undefined },
+    ...(amounts.length ? [{ value: Math.min(...amounts), label: "Fees start from", currency: "INR" as string | undefined }] : []),
+    { value: new Set(live.map((c) => c.certificateInfo).filter(Boolean)).size, label: "Certificate levels", currency: undefined as string | undefined },
   ];
   const preview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
   const reviewsAreSamples = TESTIMONIALS.length < 3 && preview;
@@ -83,7 +87,7 @@ export default async function HomePage() {
       {homeFaqs.length > 0 && <JsonLd data={faqLd(homeFaqs)} />}
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]">
+      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]"><section>
         <div className="wrap grid items-center gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
           <div>
             {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
@@ -92,8 +96,8 @@ export default async function HomePage() {
             </h1>
             <p className="mt-5 max-w-[50ch] text-lg text-ink">{s.hero.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/courses" className="btn btn-primary !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link>
-              <Link href="/contact" className="btn btn-secondary !rounded-md">{s.hero.secondaryCta}</Link>
+              <Magnetic><Link href="/courses" className="btn btn-primary !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link></Magnetic>
+              <Magnetic><Link href="/contact" className="btn btn-secondary !rounded-md">{s.hero.secondaryCta}</Link></Magnetic>
             </div>
             {phones.length > 0 && (
               <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
@@ -105,7 +109,7 @@ export default async function HomePage() {
           </div>
           <div className="min-h-[360px] overflow-hidden rounded-2xl border border-white/80 bg-white/60 shadow-[0_20px_60px_-20px_rgba(16,36,62,0.35)] backdrop-blur"><Hero3D /></div>
         </div>
-      </section>
+      </section></Spotlight>
 
       {/* Feature strip */}
       <section aria-label="Highlights" className="relative z-10 -mt-1 bg-white">
@@ -135,7 +139,7 @@ export default async function HomePage() {
                 const Icon = MOTIF_ICON[m];
                 return (
                   <li key={c.id}>
-                    <Link href={`/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-white text-ink no-underline shadow-sm transition-shadow hover:shadow-md">
+                    <Tilt max={6} className="h-full"><Link href={`/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-white text-ink no-underline shadow-sm transition-shadow hover:shadow-md">
                       <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#10243e_0%,#1557b0_100%)]">
                         <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#2f80ed_0,transparent_35%)]" />
                         <Icon size={46} strokeWidth={1.5} className="relative text-white" />
@@ -148,7 +152,7 @@ export default async function HomePage() {
                           <FeeInline fee={c.fee} />
                         </span>
                       </span>
-                    </Link>
+                    </Link></Tilt>
                   </li>
                 );
               })}
@@ -163,12 +167,12 @@ export default async function HomePage() {
           <div>
             <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
             <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
-            <Link href="/about" className="btn btn-light mt-6 !rounded-md">Learn more</Link>
+            <Magnetic className="mt-6"><Link href="/about" className="btn btn-light !rounded-md">Learn more</Link></Magnetic>
           </div>
           <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
             {stats.map((st) => (
-              <div key={st.label} className="bg-navy px-4 py-6 text-center">
-                <dd className="num font-display text-3xl font-extrabold text-[#8fbaff]">{st.value}</dd>
+              <div key={st.label} className="bg-navy px-4 py-6 text-center transition-colors hover:bg-[#17335a]">
+                <dd className="font-display text-3xl font-extrabold text-[#8fbaff]"><CountUp value={st.value} currency={st.currency} /></dd>
                 <dt className="mt-1 text-sm text-white/85">{st.label}</dt>
               </div>
             ))}
