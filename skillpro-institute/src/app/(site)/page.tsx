@@ -88,11 +88,11 @@ export default async function HomePage() {
           <div>
             {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
             <h1 className="!text-[clamp(2.2rem,1.3rem+3.6vw,3.9rem)] !leading-[1.08]">
-              {head} <mark className="rounded-sm bg-gold px-2 text-navy [box-decoration-break:clone]">{tail}</mark>
+              {head} <mark className="rounded-sm bg-[#cfe1fa] px-2 text-navy [box-decoration-break:clone]">{tail}</mark>
             </h1>
             <p className="mt-5 max-w-[50ch] text-lg text-ink">{s.hero.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/courses" className="btn btn-gold !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/courses" className="btn btn-primary !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link>
               <Link href="/contact" className="btn btn-secondary !rounded-md">{s.hero.secondaryCta}</Link>
             </div>
             {phones.length > 0 && (
@@ -126,7 +126,7 @@ export default async function HomePage() {
         <section className="section" aria-labelledby="popular-h">
           <div className="wrap">
             <div className="flex items-end justify-between gap-4">
-              <h2 id="popular-h" className="flex items-center gap-4">Our popular programs <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+              <h2 id="popular-h" className="flex items-center gap-4">Our popular programs <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
               <Link href="/courses" className="shrink-0 text-sm font-bold">View all programs →</Link>
             </div>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -161,14 +161,14 @@ export default async function HomePage() {
       <section className="bg-navy text-white" aria-labelledby="why-h">
         <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+            <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
             <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
-            <Link href="/about" className="btn btn-gold mt-6 !rounded-md">Learn more</Link>
+            <Link href="/about" className="btn btn-light mt-6 !rounded-md">Learn more</Link>
           </div>
           <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
             {stats.map((st) => (
               <div key={st.label} className="bg-navy px-4 py-6 text-center">
-                <dd className="num font-display text-3xl font-extrabold text-gold">{st.value}</dd>
+                <dd className="num font-display text-3xl font-extrabold text-[#8fbaff]">{st.value}</dd>
                 <dt className="mt-1 text-sm text-white/85">{st.label}</dt>
               </div>
             ))}
@@ -207,7 +207,7 @@ export default async function HomePage() {
       {reviews.length >= 3 && (
         <section className="bg-surface py-14" aria-labelledby="reviews-h">
           <div className="wrap">
-            <h2 id="reviews-h" className="flex items-center gap-4">What our students say <span aria-hidden="true" className="hidden h-0.5 w-10 bg-gold sm:block" /></h2>
+            <h2 id="reviews-h" className="flex items-center gap-4">What our students say <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
             {reviewsAreSamples && <p className="mt-2 text-sm text-muted">Design preview: these cards are layout samples, not real reviews.</p>}
           </div>
           <StaggerTestimonials items={reviews} sample={reviewsAreSamples} />

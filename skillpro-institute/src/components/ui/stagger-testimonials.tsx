@@ -20,11 +20,11 @@ function Card({ position, t, onMove, size, sample }: { position: number; t: Test
         height: size,
         clipPath: "polygon(50px 0%, calc(100% - 50px) 0%, 100% 50px, 100% 100%, calc(100% - 50px) 100%, 50px 100%, 0 100%, 0 0)",
         transform: `translate(-50%, -50%) translateX(${(size / 1.5) * position}px) translateY(${center ? -65 : position % 2 ? 15 : -15}px) rotate(${center ? 0 : position % 2 ? 2.5 : -2.5}deg)`,
-        boxShadow: center ? "0 8px 0 4px #f5b800" : "none",
+        boxShadow: center ? "0 8px 0 4px #2f80ed" : "none",
       }}
     >
       <span aria-hidden="true" className="absolute block origin-top-right rotate-45 bg-rule" style={{ right: -2, top: 48, width: SQRT_5000, height: 2 }} />
-      <span aria-hidden="true" className={cn("mb-4 grid h-14 w-12 place-content-center font-display text-lg font-extrabold", center ? "bg-gold text-navy" : "bg-surface text-brand")}>{initials}</span>
+      <span aria-hidden="true" className={cn("mb-4 grid h-14 w-12 place-content-center font-display text-lg font-extrabold", center ? "bg-accent text-white" : "bg-surface text-brand")}>{initials}</span>
       <span className={cn("block text-base font-medium sm:text-xl", center ? "text-white" : "text-navy")}>“{t.quote}”</span>
       <span className={cn("absolute bottom-7 left-7 right-7 text-sm italic", center ? "text-white/80" : "text-muted")}>
         — {t.by}, {t.role}{sample ? " (sample)" : ""}

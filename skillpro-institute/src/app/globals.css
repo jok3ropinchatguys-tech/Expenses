@@ -10,8 +10,6 @@
   --color-brand-dark: #0f4590;
   --color-navy: #10243e;
   --color-accent: #2f80ed;
-  --color-gold: #f5b800;
-  --color-gold-dark: #dca600;
   --color-surface: #f2f7fd;
   --color-ink: #334155;
   --color-muted: #566579;
@@ -70,7 +68,6 @@
   }
   .btn-primary { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
   .btn-secondary { @apply border-navy bg-white text-navy hover:bg-navy hover:text-white; }
-  .btn-gold { @apply border-gold bg-gold text-navy hover:border-gold-dark hover:bg-gold-dark; }
   .btn-light { @apply border-white bg-white text-navy hover:bg-surface; }
   .btn-ghost-light { @apply border-white/60 bg-transparent text-white hover:bg-white/10; }
   .btn-danger { @apply border-danger bg-white text-danger hover:bg-danger hover:text-white; }

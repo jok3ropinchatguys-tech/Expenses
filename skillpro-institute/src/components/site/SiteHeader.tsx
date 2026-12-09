@@ -18,10 +18,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   return (
     <header className="relative z-30 bg-white shadow-[0_1px_0_#dce5f0]">
       {process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1" && (
-        <p role="note" className="bg-[#fff4c2] px-5 py-2 text-center text-sm font-semibold text-navy">Static design preview — the enquiry form and admin panel are disabled here.</p>
+        <p role="note" className="bg-[#e6f0fd] px-5 py-2 text-center text-sm font-semibold text-navy">Static design preview — the enquiry form and admin panel are disabled here.</p>
       )}
       {settings.announcement.show && settings.announcement.text && (
-        <p className="bg-gold px-5 py-2 text-center text-sm font-semibold text-navy">{settings.announcement.text}</p>
+        <p className="bg-brand px-5 py-2 text-center text-sm font-semibold text-white">{settings.announcement.text}</p>
       )}
       <div className="hidden bg-navy text-[0.8rem] text-white/90 lg:block">
         <div className="wrap flex h-10 items-center justify-between gap-6">
@@ -33,7 +33,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <p className="flex items-center gap-5 whitespace-nowrap">
             <Link href="/courses" className="!text-white/90 no-underline hover:underline">Courses &amp; fees</Link>
             <Link href="/faq" className="!text-white/90 no-underline hover:underline">FAQ</Link>
-            <Link href="/contact" className="font-bold !text-gold no-underline hover:underline">Enquire now</Link>
+            <Link href="/contact" className="font-bold !text-white no-underline hover:underline">Enquire now</Link>
           </p>
         </div>
       </div>
@@ -45,7 +45,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               {l.label}
             </Link>
           ))}
-          <Link href="/contact" className="btn btn-gold btn-sm !rounded-md">Enquire now</Link>
+          <Link href="/contact" className="btn btn-primary btn-sm !rounded-md">Enquire now</Link>
         </nav>
         <MobileNav links={LINKS} />
       </div>
