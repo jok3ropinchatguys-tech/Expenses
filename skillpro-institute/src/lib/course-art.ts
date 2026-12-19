@@ -26,21 +26,21 @@ const ALT: Record<string, string> = {
 
 /** Alt text for the licensed course photographs (Unsplash licence). */
 const PHOTO_ALT: Record<string, string> = {
-  "tally-prime": "Person working on a laptop beside printed documents and notes at a desk",
-  gst: "Person writing on business documents at a desk",
-  "income-tax": "Tax forms, a calculator and a coffee cup on a desk",
-  tds: "Tax withholding guide, notes and a calculator on a desk",
-  payroll: "Two people in a friendly conversation at a table",
-  vat: "A seedling growing from a pile of coins",
-  "microsoft-office": "Clipboard with a document beside a laptop on a desk",
+  "tally-prime": "Laptop showing a business revenue dashboard beside a notebook on a desk",
+  gst: "Business forms and invoices spread on a desk beside a pen",
+  "income-tax": "Hand holding a phone calculator over tax papers",
+  tds: "Indian rupee notes and coins with a pen on a white desk",
+  payroll: "Colleagues working together in a bright open office",
+  vat: "Stock-market style chart on a screen",
+  "microsoft-office": "Hands typing a document on a laptop",
   "advanced-excel-fastrack": "Laptop showing a business analytics dashboard",
-  "python-full-stack-development": "Programming code displayed on a screen",
+  "python-full-stack-development": "Developer's monitor showing code and a web interface",
   "java-full-stack-development": "Laptop showing code on a tidy desk",
-  "spoken-english": "Students chatting and smiling around a table",
-  "tally-gst": "Hand taking notes at a desk",
-  "tally-gst-income-tax": "Person using a laptop and phone at a desk",
+  "spoken-english": "Students smiling and learning together in a classroom",
+  "tally-gst": "Tax forms and a calculator beside a coffee cup",
+  "tally-gst-income-tax": "Close-up of tax forms on a desk",
   "tally-gst-income-tax-tds": "Analytics dashboard on a tablet screen",
-  "corporate-accounting-masterclass": "Two colleagues celebrating at a desk with a laptop",
+  "corporate-accounting-masterclass": "Smiling professional standing in a modern office",
   "executive-office-automation": "Training session with learners using laptops around a table",
 };
 

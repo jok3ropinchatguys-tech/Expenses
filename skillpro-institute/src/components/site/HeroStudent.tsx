@@ -4,7 +4,7 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function HeroStudent() {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] bg-gold/25 blur-2xl" />
+      <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] bg-accent/20 blur-2xl" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`${base}/hero/student.webp`} alt="Smiling student resting her chin on her hand beside a laptop" width={410} height={414} fetchPriority="high" decoding="async" className="relative block h-auto w-full rounded-[1.75rem] shadow-[0_24px_60px_-24px_rgba(11,47,107,0.45)]" />
       <div className="float-y absolute left-[64%] top-[33%] flex w-[34%] flex-col justify-center rounded-2xl bg-white px-2.5 py-2 shadow-[0_10px_24px_-10px_rgba(11,47,107,0.4)]" style={{ minHeight: "27%" }}>
