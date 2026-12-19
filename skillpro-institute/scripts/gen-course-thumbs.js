@@ -6,6 +6,7 @@ const fs = require("fs");
 const root = path.resolve(__dirname, "..");
 const L = (f) => "file://" + path.join(root, "public/logos", f);
 const img = (f, h = 120) => `<img src="${L(f)}" style="height:${h}px;width:auto">`;
+const tds = `<div class="lock col"><img src="${L("tds-traces.png")}" style="width:420px;height:auto"><span class="cap" style="color:#0b2f6b">TDS Centralized Processing Cell · TRACES</span></div>`;
 const gst = `<div class="lock"><img src="${L("emblem-india.svg")}" style="height:150px"><div class="lt"><b>Goods and<br>Services Tax</b><span>Government of India</span></div></div>`;
 const it = `<div class="lock col"><img src="${L("income-tax-india.svg")}" style="width:400px;height:auto"><span class="cap" style="color:#0b2f6b">Income Tax Department · Government of India</span></div>`;
 const office = `<div class="row">${img("word.svg", 120)}${img("excel.svg", 120)}${img("powerpoint.svg", 120)}</div>`;
@@ -15,7 +16,7 @@ const T = {
   tally: tile(img("tally.svg", 46)),
   gst: tile(`<div class="lock" style="gap:10px"><img src="${L("emblem-india.svg")}" style="height:64px"><div class="lt" style="font-size:19px"><b>Goods and<br>Services Tax</b></div></div>`, true),
   it: tile(`<img src="${L("income-tax-india.svg")}" style="width:190px">`),
-  tds: tile(`<div style="text-align:center"><img src="${L("income-tax-india.svg")}" style="width:150px"><div class="tl">TDS</div></div>`),
+  tds: tile(`<img src="${L("tds-traces.png")}" style="width:210px">`),
   pay: tile(`<div class="tl big">Payroll</div>`),
   word: tile(img("word.svg", 64)), excel: tile(img("excel.svg", 64)), ppt: tile(img("powerpoint.svg", 64)),
 };
@@ -24,7 +25,7 @@ const COURSES = [
   { slug: "tally-prime", kicker: "Accounting", title: "Tally Prime", panel: "light", art: img("tally.svg", 100) },
   { slug: "gst", kicker: "Taxation", title: "Goods and Services Tax", panel: "dark", art: gst },
   { slug: "income-tax", kicker: "Taxation", title: "Income Tax", panel: "light", art: it },
-  { slug: "tds", kicker: "Taxation", title: "Tax Deducted at Source", panel: "light", art: it },
+  { slug: "tds", kicker: "Taxation", title: "Tax Deducted at Source", panel: "light", art: tds },
   { slug: "payroll", kicker: "Accounting & HR", title: "Payroll", panel: "light", art: word("Payroll", "Salary · Compliance") },
   { slug: "microsoft-office", kicker: "Office skills", title: "Microsoft Office", panel: "light", art: office },
   { slug: "advanced-excel-fastrack", kicker: "Office skills", title: "Advanced Excel", panel: "light", art: img("excel.svg", 170) },

@@ -28,7 +28,7 @@ const PHOTO_ALT: Record<string, string> = {
   "tally-prime": "Tally Prime logo on a Skill Pro course card",
   gst: "Goods and Services Tax (Government of India) logo on a Skill Pro course card",
   "income-tax": "Income Tax Department e-Filing logo on a Skill Pro course card",
-  tds: "Income Tax Department logo on the Tax Deducted at Source course card",
+  tds: "TDS Centralized Processing Cell (TRACES) logo on the Tax Deducted at Source course card",
   payroll: "Payroll course card",
   "microsoft-office": "Microsoft Word, Excel and PowerPoint logos on a Skill Pro course card",
   "advanced-excel-fastrack": "Microsoft Excel logo on a Skill Pro course card",
