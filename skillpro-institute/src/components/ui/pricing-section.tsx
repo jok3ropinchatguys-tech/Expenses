@@ -49,7 +49,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
   const plans = groups[tab]?.plans ?? [];
   return (
     <section ref={ref} aria-labelledby="pricing-h" className="relative overflow-hidden bg-surface px-4 py-16 sm:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-40" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #1674D1 0%, transparent 65%)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-40" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #F5B313 0%, transparent 65%)" }} />
       <div className="relative mx-auto mb-8 max-w-3xl text-center">
         <TimelineContent as="h2" animationNum={0} timelineRef={ref} customVariants={revealVariants} className="!text-3xl sm:!text-5xl">
           <span id="pricing-h">Programs and fees that fit your </span>
@@ -67,7 +67,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
       <div className="relative mx-auto grid max-w-6xl gap-4 py-8 md:grid-cols-3">
         {plans.map((p, i) => (
           <TimelineContent key={p.slug} as="div" animationNum={4 + i} timelineRef={ref} customVariants={revealVariants}>
-            <Card className={`relative h-full ${p.featured ? "bg-[#eef5ff] ring-2 ring-accent" : ""}`}>
+            <Card className={`relative h-full ${p.featured ? "bg-highlight ring-2 ring-gold" : ""}`}>
               <CardHeader className="text-left">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="!text-2xl">{p.name}</h3>
@@ -85,7 +85,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
                 </div>
               </CardHeader>
               <CardContent>
-                <Link href={`/contact?course=${p.slug}`} className={`mb-6 block w-full rounded-xl border p-3.5 text-center font-display text-lg font-bold no-underline ${p.featured ? "border-accent bg-gradient-to-t from-brand to-accent text-white shadow-lg shadow-accent/30" : "border-navy bg-gradient-to-t from-navy to-[#2c4467] text-white shadow-lg shadow-navy/25"}`}>
+                <Link href={`/contact?course=${p.slug}`} className={`mb-6 block w-full rounded-xl border p-3.5 text-center font-display text-lg font-bold no-underline border-gold bg-gold text-navy shadow-lg shadow-gold/30 transition-colors hover:bg-gold-dark`}>
                   Enquire now
                 </Link>
                 <ul className="space-y-2 py-4">

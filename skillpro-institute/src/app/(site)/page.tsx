@@ -93,12 +93,12 @@ export default async function HomePage() {
       {homeFaqs.length > 0 && <JsonLd data={faqLd(homeFaqs)} />}
 
       {/* Hero */}
-      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#f2f7fd_55%,#dbe8fa_100%)]">
+      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#ffffff_55%,#fff2cc_100%)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="drift absolute left-[6%] top-[14%] h-24 w-24 rounded-full border-[10px] border-accent/15" />
-        <span className="drift absolute right-[8%] top-[10%] h-14 w-14 rounded-xl bg-accent/10 [animation-delay:-4s]" />
-        <span className="drift absolute bottom-[12%] left-[44%] h-10 w-10 rounded-full bg-brand/10 [animation-delay:-8s]" />
-        <span className="drift absolute bottom-[8%] right-[26%] h-20 w-20 rotate-12 rounded-2xl border-[8px] border-brand/10 [animation-delay:-2s]" />
+        <span className="drift absolute left-[6%] top-[14%] h-24 w-24 rounded-full border-[10px] border-gold/30" />
+        <span className="drift absolute right-[8%] top-[10%] h-14 w-14 rounded-xl bg-gold/20 [animation-delay:-4s]" />
+        <span className="drift absolute bottom-[12%] left-[44%] h-10 w-10 rounded-full bg-gold/25 [animation-delay:-8s]" />
+        <span className="drift absolute bottom-[8%] right-[26%] h-20 w-20 rotate-12 rounded-2xl border-[8px] border-gold/25 [animation-delay:-2s]" />
       </div>
       <section className="relative">
         <div className="wrap grid items-center gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
@@ -164,9 +164,9 @@ export default async function HomePage() {
                       {courseArt(c.slug) ? (
                         <CourseArt slug={c.slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
                       ) : (
-                      <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#0B2F6B_0%,#1674D1_100%)]">
+                      <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#F5B313_0%,#FFF2CC_100%)]">
                         <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#1674D1_0,transparent_35%)]" />
-                        <Icon size={46} strokeWidth={1.5} className="float-y relative text-white" />
+                        <Icon size={46} strokeWidth={1.5} className="float-y relative text-navy" />
                       </span>
                       )}
                       <span className="flex flex-1 flex-col p-4">
@@ -187,18 +187,18 @@ export default async function HomePage() {
       )}
 
       {/* Why choose: figures are computed from the live course data */}
-      <section className="bg-navy text-white" aria-labelledby="why-h">
+      <section className="bg-highlight" aria-labelledby="why-h">
         <FadeIn className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <h2 id="why-h" className="flex items-center gap-4 !text-white">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-0.5 w-10 bg-accent sm:block" /></h2>
-            <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
-            <Magnetic className="mt-6"><Link href="/about" className="btn btn-light !rounded-md">Learn more</Link></Magnetic>
+            <h2 id="why-h" className="flex items-center gap-4">Why choose {s.shortName}? <span aria-hidden="true" className="hidden h-1 w-10 rounded bg-gold sm:block" /></h2>
+            <p className="mt-4 max-w-[46ch] text-ink">{s.description}</p>
+            <Magnetic className="mt-6"><Link href="/about" className="btn btn-primary !rounded-md">Learn more</Link></Magnetic>
           </div>
-          <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px bg-gold/50 sm:grid-cols-4">
             {stats.map((st) => (
-              <div key={st.label} className="bg-navy px-4 py-6 text-center transition-colors hover:bg-[#0B2F6B]">
-                <dd className="font-display text-3xl font-extrabold text-[#8fbaff]"><CountUp value={st.value} currency={st.currency} /></dd>
-                <dt className="mt-1 text-sm text-white/85">{st.label}</dt>
+              <div key={st.label} className="bg-white px-4 py-6 text-center">
+                <dd className="font-display text-3xl font-extrabold text-brand"><CountUp value={st.value} currency={st.currency} /></dd>
+                <dt className="mt-1 text-sm text-ink">{st.label}</dt>
               </div>
             ))}
           </dl>
@@ -242,9 +242,9 @@ export default async function HomePage() {
               </dl>
             </div>
             {s.learningApproach.body && (
-              <div className="self-start rounded-xl bg-navy p-7 text-white">
-                <h3 className="!text-white">{s.learningApproach.title}</h3>
-                <Markdown source={s.learningApproach.body} className="mt-4 !text-white/90 [&_strong]:!text-white" />
+              <div className="self-start rounded-xl border-2 border-gold bg-highlight p-7 text-ink">
+                <h3>{s.learningApproach.title}</h3>
+                <Markdown source={s.learningApproach.body} className="mt-4" />
               </div>
             )}
           </div>
@@ -299,15 +299,15 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="bg-brand text-white" aria-labelledby="cta-h">
+      <section className="bg-gold" aria-labelledby="cta-h">
         <div className="wrap flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
           <div>
-            <h2 id="cta-h" className="!text-white">Not sure which course fits? Ask us.</h2>
-            <p className="mt-2 text-white/90">Tell us what you want to do and we will point you to the right program.</p>
+            <h2 id="cta-h">Not sure which course fits? Ask us.</h2>
+            <p className="mt-2 text-navy">Tell us what you want to do and we will point you to the right program.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className="btn btn-light">Send an enquiry</Link>
-            {phones[0] && <a href={telHref(phones[0])} className="btn btn-ghost-light num">Call {phones[0]}</a>}
+            <Link href="/contact" className="btn btn-primary">Send an enquiry</Link>
+            {phones[0] && <a href={telHref(phones[0])} className="btn btn-secondary num">Call {phones[0]}</a>}
           </div>
         </div>
       </section>

@@ -122,10 +122,13 @@ def s_english():
 SCENES = {"tally-prime": s_tally, "gst": s_gst, "income-tax": s_income, "tds": s_tds, "payroll": s_payroll, "vat": s_vat,
           "microsoft-office": s_office, "advanced-excel-fastrack": s_excel, "python-full-stack-development": lambda: s_code("py"),
           "java-full-stack-development": lambda: s_code("java"), "spoken-english": s_english}
-BG = {  # slight hue shifts keep each course distinct while staying in the blue/navy palette
+BG0 = {  # slight hue shifts keep each course distinct while staying in the blue/navy palette
     "tally-prime": (NAVY, DEEP), "gst": (DEEP, BLUE), "income-tax": (NAVY, BLUE), "tds": ("#082550", DEEP), "payroll": (DEEP, NAVY), "vat": (NAVY, "#2a6fc9"),
     "microsoft-office": (NAVY, BLUE), "advanced-excel-fastrack": ("#0a3a7a", DEEP), "python-full-stack-development": (NAVY, DEEP),
     "java-full-stack-development": ("#082550", BLUE), "spoken-english": (DEEP, "#5b9bea")}
+GOLDS = ["#FFF2CC", "#FFE9A8", "#FFE08A", "#FFD666", "#F9C93C", "#F5B313"]
+BG = {k: (GOLDS[(i * 2) % 6], GOLDS[(i * 2 + 3) % 6] if (i * 2 + 3) % 6 > (i * 2) % 6 else GOLDS[5]) for i, k in enumerate(BG0)}
+BG = {k: (v[0], "#F5B313") if v[0] == "#F5B313" else v for k, v in BG.items()}
 COMBOS = {"tally-gst": ["tally-prime", "gst"], "tally-gst-income-tax": ["tally-prime", "gst", "income-tax"],
           "tally-gst-income-tax-tds": ["tally-prime", "gst", "income-tax", "tds"],
           "corporate-accounting-masterclass": ["tally-prime", "gst", "income-tax", "tds", "payroll"],
@@ -136,7 +139,7 @@ def wrap(body, a, b, uid):
         f'<defs><linearGradient id="g{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
         '<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#06142a" flood-opacity="0.28"/></filter></defs>'
         f'<rect width="1200" height="750" fill="url(#g{uid})"/>'
-        '<circle cx="1080" cy="40" r="260" fill="#fff" opacity="0.06"/><circle cx="60" cy="740" r="220" fill="#fff" opacity="0.06"/>'
+        '<circle cx="1080" cy="40" r="260" fill="#fff" opacity="0.35"/><circle cx="60" cy="740" r="220" fill="#fff" opacity="0.3"/>'
         f'{body}</svg>')
 
 os.makedirs(OUT, exist_ok=True)
@@ -150,6 +153,6 @@ for slug, parts in COMBOS.items():
     for i, p in enumerate(parts):
         a, b = BG[p]; cx = 50 + (i % cols) * (tw + 20); cy = 50 + (i // cols) * (th + 20)
         body += (f'<g transform="translate({cx} {cy})"><clipPath id="c{i}"><rect width="{tw}" height="{th}" rx="22"/></clipPath><g clip-path="url(#c{i})">'
-                 f'<rect width="{tw}" height="{th}" fill="{a}"/><g transform="translate({(tw-1200*sc)/2} {(th-750*sc)/2}) scale({sc})">{SCENES[p]()}</g></g></g>')
-    open(os.path.join(OUT, slug + ".svg"), "w").write(wrap(body, NAVY, DEEP, "m"))
+                 f'<rect width="{tw}" height="{th}" fill="{a}"/><rect width="{tw}" height="{th}" fill="#F5B313" opacity="0.35"/><g transform="translate({(tw-1200*sc)/2} {(th-750*sc)/2}) scale({sc})">{SCENES[p]()}</g></g></g>')
+    open(os.path.join(OUT, slug + ".svg"), "w").write(wrap(body, "#FFF2CC", "#F5B313", "m"))
 print("wrote", len(SCENES) + len(COMBOS), "images")

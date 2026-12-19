@@ -23,7 +23,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         <p role="note" className="bg-highlight px-5 py-2 text-center text-sm font-semibold text-navy">Static design preview — the enquiry form and admin panel are disabled here.</p>
       )}
       {settings.announcement.show && settings.announcement.text && (
-        <p className="bg-brand px-5 py-2 text-center text-sm font-semibold text-white">{settings.announcement.text}</p>
+        <p className="bg-gold px-5 py-2 text-center text-sm font-semibold text-navy">{settings.announcement.text}</p>
       )}
       <div className="hidden border-b border-white/15 bg-navy text-[0.8rem] text-white/90 lg:block">
         <div className="wrap flex h-10 items-center justify-between gap-6">
