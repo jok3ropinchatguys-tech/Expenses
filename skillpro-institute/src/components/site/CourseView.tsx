@@ -9,11 +9,13 @@ import { Tilt } from "./Tilt";
 import { Reveal3D } from "./Reveal3D";
 import { Markdown } from "@/lib/markdown";
 import { breadcrumbLd, courseLd, faqLd } from "@/lib/seo";
-import { formatDate, telHref } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { mediaUrl } from "@/lib/data";
 
 /** The public course page. Also used (with `preview`) by the admin to show unpublished drafts. */
 import { CourseArt } from "@/components/site/CourseArt";
+import { courseGallery } from "@/lib/course-art";
+import { waLink } from "@/lib/format";
 import { FeeCompare } from "@/components/site/FeeCompare";
 
 export function CourseView({
@@ -49,7 +51,6 @@ export function CourseView({
     { name: c.title },
   ];
   const enquireHref = `/contact?course=${encodeURIComponent(c.slug)}`;
-  const phone = settings.phone;
 
   return (
     <article>
@@ -80,9 +81,10 @@ export function CourseView({
               <Link href={preview ? "#" : enquireHref} className="btn btn-gold mt-4 w-full">
                 Enquire about this course
               </Link>
-              {phone && (
-                <a href={telHref(phone)} className="num mt-3 block text-center text-sm font-semibold">
-                  or call {phone}
+              {settings.whatsapp && (
+                <a href={waLink(settings.whatsapp, `Hello ${settings.shortName}, I would like to know more about the ${c.title} course.`)} target="_blank" rel="noopener noreferrer" className="btn mt-3 w-full gap-2 border-[#25D366] bg-white !text-[#128C4A] hover:bg-[#25D366] hover:!text-white">
+                  <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.04 3C8.84 3 3 8.83 3 16.02c0 2.3.6 4.55 1.75 6.53L3 29l6.62-1.73a13 13 0 0 0 6.42 1.64h.01c7.2 0 13.04-5.84 13.04-13.02C29.09 8.83 23.24 3 16.04 3zm5.87 23.7c-.32-.16-1.9-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.26-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6a9.7 9.7 0 0 1-1.79-2.22c-.19-.32-.02-.5.14-.66.15-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.85.4-.3.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.32.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.2 2.01.12.61-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.3-.21-.62-.37z" /></svg>
+                  Chat on WhatsApp
                 </a>
               )}
             </div></Tilt>
@@ -180,6 +182,23 @@ export function CourseView({
             <section aria-labelledby="faqs">
               <h2 id="faqs" className="mb-5">Frequently asked questions</h2>
               <FaqList items={c.faqs} />
+            </section>
+          )}
+
+          {courseGallery(c.slug).length > 0 && (
+            <section aria-labelledby="gallery-h">
+              <h2 id="gallery-h" className="mb-5">Inside this course</h2>
+              <ul className="grid gap-5 sm:grid-cols-2">
+                {courseGallery(c.slug).map((g) => (
+                  <li key={g.file}>
+                    <figure>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={g.src} alt={g.alt} width={1280} height={720} loading="lazy" decoding="async" className="aspect-video w-full rounded-xl border border-rule object-cover" />
+                      <figcaption className="mt-2 text-sm"><strong className="text-navy">{g.caption}</strong><br /><span className="text-muted">{g.source}</span></figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
