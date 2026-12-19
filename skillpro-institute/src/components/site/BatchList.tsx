@@ -16,7 +16,7 @@ export function BatchList({ batches, limit }: { batches: Batch[]; limit?: number
             <p className="mt-1 text-lg font-bold text-navy">{b.course}</p>
             {b.timing && <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Clock size={14} aria-hidden="true" />{b.timing}</p>}
             {b.seats !== null && (
-              <p className={`num mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ${b.seats === 0 ? "bg-[#eef1f5] text-muted" : low ? "bg-navy text-white" : "bg-[#e6f0fd] text-navy"}`}>
+              <p className={`num mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ${b.seats === 0 ? "bg-[#eef1f5] text-muted" : low ? "bg-navy text-white" : "bg-highlight text-navy"}`}>
                 <Users size={14} aria-hidden="true" />{b.seats === 0 ? "Batch full" : `${b.seats} seat${b.seats === 1 ? "" : "s"} left`}
               </p>
             )}

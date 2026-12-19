@@ -7,7 +7,7 @@ import { CourseRows } from "@/components/site/CourseRows";
 import { Markdown } from "@/lib/markdown";
 import { faqLd, organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 import { telHref } from "@/lib/format";
-import { Hero3D } from "@/components/site/Hero3D";
+import { HeroStudent } from "@/components/site/HeroStudent";
 import { CountUp } from "@/components/site/CountUp";
 import { Spotlight } from "@/components/site/Spotlight";
 import { Magnetic } from "@/components/site/Magnetic";
@@ -105,12 +105,12 @@ export default async function HomePage() {
           <div>
             {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
             <h1 className="!text-[clamp(2.2rem,1.3rem+3.6vw,3.9rem)] !leading-[1.08]">
-              {head} <mark className="rounded-sm bg-[#cfe1fa] px-2 text-navy [box-decoration-break:clone]"><span className="shine-text">{tail}</span></mark>
+              {head} <mark className="rounded-sm bg-highlight px-2 text-navy [box-decoration-break:clone]"><span className="shine-text">{tail}</span></mark>
             </h1>
             <p className="mt-5 max-w-[50ch] text-lg text-ink">{s.hero.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Magnetic><Link href="/courses" className="btn btn-primary !rounded-md">{s.hero.primaryCta} <ArrowRight size={18} aria-hidden="true" /></Link></Magnetic>
-              <Magnetic><Link href="/contact" className="btn btn-secondary !rounded-md">{s.hero.secondaryCta}</Link></Magnetic>
+              <Magnetic><Link href="/contact" className="btn btn-gold !rounded-md">{s.hero.secondaryCta}</Link></Magnetic>
             </div>
             {phones.length > 0 && (
               <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
@@ -120,7 +120,7 @@ export default async function HomePage() {
               </p>
             )}
           </div>
-          <div className="min-h-[360px] overflow-hidden rounded-2xl border border-white/80 bg-white/60 shadow-[0_20px_60px_-20px_rgba(16,36,62,0.35)] backdrop-blur"><Hero3D /></div>
+          <HeroStudent />
         </div>
       </section></Spotlight>
 
@@ -164,8 +164,8 @@ export default async function HomePage() {
                       {courseArt(c.slug) ? (
                         <CourseArt slug={c.slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
                       ) : (
-                      <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#10243e_0%,#1557b0_100%)]">
-                        <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#2f80ed_0,transparent_35%)]" />
+                      <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#0B2F6B_0%,#1674D1_100%)]">
+                        <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#1674D1_0,transparent_35%)]" />
                         <Icon size={46} strokeWidth={1.5} className="float-y relative text-white" />
                       </span>
                       )}
@@ -196,7 +196,7 @@ export default async function HomePage() {
           </div>
           <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
             {stats.map((st) => (
-              <div key={st.label} className="bg-navy px-4 py-6 text-center transition-colors hover:bg-[#17335a]">
+              <div key={st.label} className="bg-navy px-4 py-6 text-center transition-colors hover:bg-[#0B2F6B]">
                 <dd className="font-display text-3xl font-extrabold text-[#8fbaff]"><CountUp value={st.value} currency={st.currency} /></dd>
                 <dt className="mt-1 text-sm text-white/85">{st.label}</dt>
               </div>

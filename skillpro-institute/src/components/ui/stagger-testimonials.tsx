@@ -20,7 +20,7 @@ function Card({ position, t, onMove, size, sample }: { position: number; t: Test
         height: size,
         clipPath: "polygon(50px 0%, calc(100% - 50px) 0%, 100% 50px, 100% 100%, calc(100% - 50px) 100%, 50px 100%, 0 100%, 0 0)",
         transform: `translate(-50%, -50%) translateX(${(size / 1.5) * position}px) translateY(${center ? -65 : position % 2 ? 15 : -15}px) rotate(${center ? 0 : position % 2 ? 2.5 : -2.5}deg)`,
-        boxShadow: center ? "0 8px 0 4px #2f80ed" : "none",
+        boxShadow: center ? "0 8px 0 4px #1674D1" : "none",
       }}
     >
       <span aria-hidden="true" className="absolute block origin-top-right rotate-45 bg-rule" style={{ right: -2, top: 48, width: SQRT_5000, height: 2 }} />

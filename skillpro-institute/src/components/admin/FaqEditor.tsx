@@ -26,7 +26,7 @@ export function FaqEditor({ initial }: { initial: Faqish[] }) {
           <legend className="px-1 font-display text-sm font-bold text-brand">FAQ {i + 1}</legend>
           <div><label className="label" htmlFor={`q-${f.id}`}>Question</label><input id={`q-${f.id}`} className="field" value={f.question} onChange={(e) => patch(f.id, { question: e.target.value })} /></div>
           <div><label className="label" htmlFor={`a-${f.id}`}>Answer</label><textarea id={`a-${f.id}`} rows={3} className="field" value={f.answer} onChange={(e) => patch(f.id, { answer: e.target.value })} /><p className="hint">Start with a direct answer, then add detail. Only publish answers the institute has confirmed.</p></div>
-          <label className="flex items-center gap-2 font-semibold text-navy"><input type="checkbox" className="h-4 w-4 accent-[#1557b0]" checked={f.published} onChange={(e) => patch(f.id, { published: e.target.checked })} /> Published on the website</label>
+          <label className="flex items-center gap-2 font-semibold text-navy"><input type="checkbox" className="h-4 w-4 accent-[#1674D1]" checked={f.published} onChange={(e) => patch(f.id, { published: e.target.checked })} /> Published on the website</label>
           <div className="flex gap-2">
             <button type="button" className="btn btn-secondary btn-sm" aria-label={`Move FAQ ${i + 1} up`} onClick={() => move(i, -1)}><ArrowUp size={14} aria-hidden="true" /></button>
             <button type="button" className="btn btn-secondary btn-sm" aria-label={`Move FAQ ${i + 1} down`} onClick={() => move(i, 1)}><ArrowDown size={14} aria-hidden="true" /></button>

@@ -65,7 +65,7 @@ export function SettingsForm({ s, logoUrl }: { s: SiteSettings; logoUrl?: string
         {t("heroSummary", "Hero summary", s.hero.summary, { rows: 3 })}
         <div className="grid gap-4 sm:grid-cols-2">{t("heroPrimaryCta", "Primary button label", s.hero.primaryCta)}{t("heroSecondaryCta", "Secondary button label", s.hero.secondaryCta)}</div>
         {t("announcementText", "Announcement strip text", s.announcement.text, { optional: true })}
-        <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="announcementShow" defaultChecked={s.announcement.show} className="h-5 w-5 accent-[#1557b0]" /> Show the announcement strip</label>
+        <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="announcementShow" defaultChecked={s.announcement.show} className="h-5 w-5 accent-[#1674D1]" /> Show the announcement strip</label>
       </>)}
       {section("Why learn here", <>
         <p className="hint">Only factual points the institute has approved. An empty list hides the section.</p>

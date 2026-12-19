@@ -164,7 +164,7 @@ export function CourseEditor({
               <input id="displayOrder" name="displayOrder" type="number" min={0} className="field num" defaultValue={initial?.displayOrder ?? nextOrder} />
             </Field>
             <div className="flex items-end pb-2">
-              <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="featured" defaultChecked={initial?.featured} className="h-5 w-5 accent-[#1557b0]" /> Featured on the homepage</label>
+              <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="featured" defaultChecked={initial?.featured} className="h-5 w-5 accent-[#1674D1]" /> Featured on the homepage</label>
             </div>
           </div>
           <Field id="trainerName" label="Trainer name" optional hint="Only add a trainer with their consent and real details.">
@@ -198,7 +198,7 @@ export function CourseEditor({
             <legend className="label">Related courses</legend>
             <div className="grid max-h-56 gap-1 overflow-y-auto border border-rule p-3 sm:grid-cols-2">
               {others.map((o) => (
-                <label key={o.id} className="flex items-center gap-2 text-[0.95rem]"><input type="checkbox" name="relatedIds" value={o.id} defaultChecked={initial?.relatedIds.includes(o.id)} className="h-4 w-4 accent-[#1557b0]" /> {o.title}</label>
+                <label key={o.id} className="flex items-center gap-2 text-[0.95rem]"><input type="checkbox" name="relatedIds" value={o.id} defaultChecked={initial?.relatedIds.includes(o.id)} className="h-4 w-4 accent-[#1674D1]" /> {o.title}</label>
               ))}
               {others.length === 0 && <p className="text-muted">No other courses yet.</p>}
             </div>
@@ -307,7 +307,7 @@ export function CourseEditor({
           <Field id="canonicalUrl" label="Canonical URL override" optional error={e("canonicalUrl")} hint="Leave empty unless the same content lives at another address. Must start with https://."><input id="canonicalUrl" name="canonicalUrl" className="field" defaultValue={initial?.seo.canonicalUrl} {...describe("canonicalUrl", e("canonicalUrl"), "h")} /></Field>
           <MediaBlock name="ogImage" label="Social sharing image" url={urls.og} error={e("ogImage")} removeName="removeOgImage" />
           <Field id="focusTopic" label="Focus topic (internal)" optional hint="Editorial guidance only. Never shown publicly. Write for readers, not keyword counts."><input id="focusTopic" name="focusTopic" className="field" defaultValue={initial?.seo.focusTopic} /></Field>
-          <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="noindex" defaultChecked={initial?.seo.noindex} className="h-5 w-5 accent-[#1557b0]" /> Ask search engines not to index this page (noindex)</label>
+          <label className="flex items-center gap-3 font-semibold text-navy"><input type="checkbox" name="noindex" defaultChecked={initial?.seo.noindex} className="h-5 w-5 accent-[#1674D1]" /> Ask search engines not to index this page (noindex)</label>
         </div>
       </div>
 

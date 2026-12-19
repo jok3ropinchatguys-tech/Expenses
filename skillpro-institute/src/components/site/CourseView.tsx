@@ -4,7 +4,6 @@ import { Download, ExternalLink } from "lucide-react";
 import type { Category, PublicCourse, SiteSettings } from "@/lib/types";
 import { Breadcrumbs, Fee, FaqList, JsonLd, SectionLabel } from "@/components/ui";
 import { CourseRows } from "./CourseRows";
-import { CourseMotif } from "./CourseMotif";
 import { ToolsLearned } from "./ToolsLearned";
 import { Tilt } from "./Tilt";
 import { Reveal3D } from "./Reveal3D";
@@ -69,7 +68,7 @@ export function CourseView({
             <div>
               <h1 className="max-w-[22ch]">{c.title}</h1>
               <p className="mt-4 max-w-[58ch] text-lg">{c.summary}</p>
-              {!c.cover && <CourseArt slug={c.slug} priority className="mt-6 max-w-2xl rounded-xl border border-rule shadow-[0_20px_50px_-30px_rgba(16,36,62,0.5)]" />}
+              {!c.cover && <CourseArt slug={c.slug} priority className="mt-6 max-w-2xl rounded-xl border border-rule shadow-[0_20px_50px_-30px_rgba(11,47,107,0.5)]" />}
               {c.status === "unavailable" && (
                 <p role="status" className="mt-5 inline-block border-l-4 border-navy bg-white px-4 py-2 font-semibold text-navy">
                   This course is not currently open for enrolment. Contact us to ask about upcoming batches.
@@ -78,7 +77,7 @@ export function CourseView({
             </div>
             <Tilt><div className="border border-navy bg-white p-5">
               <Fee fee={c.fee} size="lg" course={{ slug: c.slug, title: c.title }} />
-              <Link href={preview ? "#" : enquireHref} className="btn btn-primary mt-4 w-full">
+              <Link href={preview ? "#" : enquireHref} className="btn btn-gold mt-4 w-full">
                 Enquire about this course
               </Link>
               {phone && (
@@ -200,7 +199,6 @@ export function CourseView({
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Course details">
-          <CourseMotif slug={c.slug} title={c.title} modules={c.modules.length} />
           <ToolsLearned slug={c.slug} />
           {cover && (
             <Image src={cover} alt={c.cover?.alt ?? ""} width={640} height={400} sizes="320px" className="mb-6 h-auto w-full border border-rule" />

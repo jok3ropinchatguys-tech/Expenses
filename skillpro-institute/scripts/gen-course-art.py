@@ -3,7 +3,7 @@
 No third-party artwork or logos are used; official logos are shown separately by the site."""
 import os
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "course-art")
-NAVY, BLUE, DEEP, PALE, WHITE, INK = "#10243e", "#2f80ed", "#1557b0", "#e6f0fd", "#ffffff", "#41566f"
+NAVY, BLUE, DEEP, PALE, WHITE, INK = "#0b2f6b", "#1674d1", "#0f5dae", "#e6f0fd", "#ffffff", "#41566f"
 
 def r(x, y, w, h, fill=WHITE, rx=14, op=1, stroke=None):
     s = f' stroke="{stroke}" stroke-width="2"' if stroke else ""
@@ -33,7 +33,7 @@ def bars(x, y, vals, bw=34, gap=16, hmax=150, col=BLUE):
 def person(x, y, s=1, col=BLUE):
     return c(x, y, 26 * s, col) + f'<path d="M{x-44*s} {y+78*s} q{44*s} {-70*s} {88*s} 0 z" fill="{col}"/>'
 
-def coin(x, y, rad=34): return c(x, y, rad, WHITE) + c(x, y, rad - 7, "#cfe1fa") + t(x, y + rad * 0.35, "₹", rad * 1.05, DEEP, 800, "middle")
+def coin(x, y, rad=34): return c(x, y, rad, WHITE) + c(x, y, rad - 7, "#fff2cc") + t(x, y + rad * 0.35, "₹", rad * 1.05, DEEP, 800, "middle")
 
 def check(x, y, col=BLUE): return c(x, y, 18, col) + f'<path d="M{x-8} {y} l6 7 l12 -14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
 
@@ -123,9 +123,9 @@ SCENES = {"tally-prime": s_tally, "gst": s_gst, "income-tax": s_income, "tds": s
           "microsoft-office": s_office, "advanced-excel-fastrack": s_excel, "python-full-stack-development": lambda: s_code("py"),
           "java-full-stack-development": lambda: s_code("java"), "spoken-english": s_english}
 BG = {  # slight hue shifts keep each course distinct while staying in the blue/navy palette
-    "tally-prime": (NAVY, DEEP), "gst": (DEEP, BLUE), "income-tax": (NAVY, BLUE), "tds": ("#0d1c33", DEEP), "payroll": (DEEP, NAVY), "vat": (NAVY, "#2a6fc9"),
-    "microsoft-office": (NAVY, BLUE), "advanced-excel-fastrack": ("#0d2a3f", DEEP), "python-full-stack-development": (NAVY, DEEP),
-    "java-full-stack-development": ("#0d1c33", BLUE), "spoken-english": (DEEP, "#5b9bea")}
+    "tally-prime": (NAVY, DEEP), "gst": (DEEP, BLUE), "income-tax": (NAVY, BLUE), "tds": ("#082550", DEEP), "payroll": (DEEP, NAVY), "vat": (NAVY, "#2a6fc9"),
+    "microsoft-office": (NAVY, BLUE), "advanced-excel-fastrack": ("#0a3a7a", DEEP), "python-full-stack-development": (NAVY, DEEP),
+    "java-full-stack-development": ("#082550", BLUE), "spoken-english": (DEEP, "#5b9bea")}
 COMBOS = {"tally-gst": ["tally-prime", "gst"], "tally-gst-income-tax": ["tally-prime", "gst", "income-tax"],
           "tally-gst-income-tax-tds": ["tally-prime", "gst", "income-tax", "tds"],
           "corporate-accounting-masterclass": ["tally-prime", "gst", "income-tax", "tds", "payroll"],

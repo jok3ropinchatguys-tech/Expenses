@@ -6,12 +6,15 @@
  * only for focus/interactive emphasis on dark grounds. Hairline rules replace cards and shadows.
  */
 @theme {
-  --color-brand: #1557b0;
-  --color-brand-dark: #0f4590;
-  --color-navy: #10243e;
-  --color-accent: #2f80ed;
+  --color-brand: #1674d1;
+  --color-brand-dark: #0f5dae;
+  --color-navy: #0b2f6b;
+  --color-accent: #1674d1;
+  --color-gold: #f5b313;
+  --color-gold-dark: #dca00c;
+  --color-highlight: #fff2cc;
   --color-surface: #f2f7fd;
-  --color-ink: #334155;
+  --color-ink: #263449;
   --color-muted: #566579;
   --color-rule: #dce5f0;
   --color-danger: #b42318;
@@ -67,6 +70,7 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border px-5 py-2.5 font-display text-[0.95rem] font-bold no-underline transition-colors;
   }
   .btn-primary { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
+  .btn-gold { @apply border-gold bg-gold text-navy hover:border-gold-dark hover:bg-gold-dark; }
   .btn-secondary { @apply border-navy bg-white text-navy hover:bg-navy hover:text-white; }
   .btn-light { @apply border-white bg-white text-navy hover:bg-surface; }
   .btn-ghost-light { @apply border-white/60 bg-transparent text-white hover:bg-white/10; }
@@ -94,11 +98,11 @@
 }
 
 .fee-dialog[open] { animation: fee-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-.fee-dialog::backdrop { background: rgba(16, 36, 62, 0.55); backdrop-filter: blur(3px); animation: fee-fade 0.25s ease-out; }
+.fee-dialog::backdrop { background: rgba(11, 47, 107, 0.6); backdrop-filter: blur(3px); animation: fee-fade 0.25s ease-out; }
 .fee-dialog[open] .fee-glow { animation: fee-glow 1.6s ease-out 0.15s 2; }
 @keyframes fee-pop { from { opacity: 0; transform: translateY(14px) scale(0.94); } to { opacity: 1; transform: none; } }
 @keyframes fee-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fee-glow { 0% { box-shadow: 0 0 0 0 rgba(47, 128, 237, 0.55); } 70% { box-shadow: 0 0 0 14px rgba(47, 128, 237, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 128, 237, 0); } }
+@keyframes fee-glow { 0% { box-shadow: 0 0 0 0 rgba(245, 179, 19, 0.6); } 70% { box-shadow: 0 0 0 14px rgba(245, 179, 19, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 179, 19, 0); } }
 
 @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes drift { 0% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(18px, -24px) rotate(25deg); } 100% { transform: translate(0, 0) rotate(0deg); } }
@@ -110,7 +114,7 @@
 .drift { animation: drift 14s ease-in-out infinite; }
 .marquee-track { animation: marquee 38s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
-.shine-text { background: linear-gradient(100deg, #10243e 30%, #2f80ed 50%, #10243e 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+.shine-text { background: linear-gradient(100deg, #0B2F6B 30%, #1674D1 50%, #0B2F6B 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .float-y, .drift, .marquee-track, .shine-text { animation: none !important; }

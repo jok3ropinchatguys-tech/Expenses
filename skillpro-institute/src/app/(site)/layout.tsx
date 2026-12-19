@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { getPublicCourses, getSettings } from "@/lib/data";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SiteHeader settings={settings} />
       <main id="main">{children}</main>
+      <WhatsAppFloat number={settings.whatsapp} shortName={settings.shortName} />
       <SiteFooter settings={settings} courses={courses.filter((c) => c.status === "published")} />
     </>
   );

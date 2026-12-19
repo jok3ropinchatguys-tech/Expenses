@@ -399,7 +399,7 @@ export const SEED_SETTINGS: SiteSettings = {
     "Skill Pro Institute of Technology offers practical, career-focused courses in Tally Prime, Goods and Services Tax, Income Tax, Tax Deducted at Source, Payroll, Microsoft Office and Advanced Excel for students, job seekers and working professionals.",
   phone: "+91 7397535538",
   phoneSecondary: "+91 8939398565",
-  whatsapp: "",
+  whatsapp: "917397535538",
   email: "info@skillproinstitute.com",
   addressLine: "No. 1 Lakshmi Amman Kovil Street, Opp. to Vallar Temple, Chinnakavanam",
   city: "Ponneri",

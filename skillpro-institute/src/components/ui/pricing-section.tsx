@@ -49,7 +49,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
   const plans = groups[tab]?.plans ?? [];
   return (
     <section ref={ref} aria-labelledby="pricing-h" className="relative overflow-hidden bg-surface px-4 py-16 sm:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-40" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #2f80ed 0%, transparent 65%)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-40" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #1674D1 0%, transparent 65%)" }} />
       <div className="relative mx-auto mb-8 max-w-3xl text-center">
         <TimelineContent as="h2" animationNum={0} timelineRef={ref} customVariants={revealVariants} className="!text-3xl sm:!text-5xl">
           <span id="pricing-h">Programs and fees that fit your </span>

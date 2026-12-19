@@ -50,7 +50,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   const matches = result ? result.slugs.map((s) => courses.find((c) => c.slug === s)).filter((c): c is FinderCourse => !!c) : [];
 
   return (
-    <div className="rounded-2xl border border-rule bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,36,62,0.35)] sm:p-8">
+    <div className="rounded-2xl border border-rule bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,47,107,0.35)] sm:p-8">
       <div className="mb-6 flex gap-2" aria-hidden="true">
         {QUESTIONS.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < step || done ? "bg-accent" : i === step ? "bg-[#9cc3f5]" : "bg-[#e6f0fd]"}`} />)}
       </div>
@@ -74,7 +74,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           {result && <p className="mt-2 text-muted">{result.why}</p>}
           <ul className="mt-5 grid gap-4">
             {matches.map((c, i) => (
-              <li key={c.slug} className={`rounded-xl border p-4 ${i === 0 ? "border-accent bg-[#e6f0fd]" : "border-rule"}`}>
+              <li key={c.slug} className={`rounded-xl border p-4 ${i === 0 ? "border-gold bg-highlight" : "border-rule"}`}>
                 {i === 0 && <span className="num text-xs font-bold uppercase tracking-wide text-accent">Best match</span>}
                 <p className="text-lg font-bold text-navy">{c.title}</p>
                 <p className="mt-1 text-sm text-muted">{c.summary}</p>

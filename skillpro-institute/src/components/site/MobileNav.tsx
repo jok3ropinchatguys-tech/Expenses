@@ -27,7 +27,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
       <button
         ref={button}
         type="button"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-rule text-navy"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-white/40 text-white"
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
@@ -36,7 +36,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
         {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
       </button>
       {open && (
-        <div id="mobile-menu" ref={panel} className="absolute inset-x-0 top-full border-b border-rule bg-white shadow-[0_12px_20px_-18px_rgba(16,36,62,0.5)]">
+        <div id="mobile-menu" ref={panel} className="absolute inset-x-0 top-full border-b border-rule bg-white shadow-[0_12px_20px_-18px_rgba(11,47,107,0.5)]">
           <nav aria-label="Mobile" className="wrap flex flex-col py-2">
             {links.map((l) => (
               <Link
@@ -48,7 +48,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
                 {l.label}
               </Link>
             ))}
-            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary my-4">
+            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-gold my-4">
               Enquire now
             </Link>
           </nav>

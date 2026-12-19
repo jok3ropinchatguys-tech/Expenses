@@ -1,6 +1,6 @@
 # Tool logos
 
-Drop official logo files here (SVG or PNG) named exactly as listed in `src/lib/tools.ts`
-(e.g. `tally.svg`, `excel.svg`, `word.svg`, `powerpoint.svg`, `gst.svg`, `income-tax.svg`).
-Any tool without a file shows a plain text name chip instead. Logos are trademarks of their
-owners; use only files you are entitled to display. The site shows a "not affiliated" note.
+Files here are shown unaltered next to the courses that teach that tool (see `src/lib/tools.ts`).
+Present: tally, word, excel, powerpoint (Microsoft logos from Wikimedia Commons), python, java, html5, css3, javascript (Devicon).
+Not present on purpose: GST, Income Tax, TRACES, PF, ESIC (government marks need permission). Add `gst.svg`, `income-tax.svg`, `traces.svg` if you obtain permission.
+Logos are trademarks of their owners; the site shows a "not affiliated" note.

@@ -63,13 +63,13 @@ export function EnquiryForm({ courses, defaultCourseId, defaultMessage, notice }
       </div>
       <div>
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="consent" className="mt-1.5 h-5 w-5 shrink-0 accent-[#1557b0]" required {...aria("consent")} />
+          <input type="checkbox" name="consent" className="mt-1.5 h-5 w-5 shrink-0 accent-[#1674D1]" required {...aria("consent")} />
           <span className="text-[0.95rem]">I agree that Skill Pro Institute may contact me about this enquiry, as described in the <Link href="/privacy-policy">privacy policy</Link>.</span>
         </label>
         {err("consent")}
         {notice && <p className="hint mt-2">{notice}</p>}
       </div>
-      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending || process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1"}>
+      <button type="submit" className="btn btn-gold w-full sm:w-auto" disabled={pending || process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1"}>
         {process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1" ? "Sending disabled in preview" : pending ? "Sending…" : "Send enquiry"}
       </button>
     </form>

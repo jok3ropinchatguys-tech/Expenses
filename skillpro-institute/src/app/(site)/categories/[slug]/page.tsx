@@ -34,7 +34,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <h1 className="mt-6 max-w-[22ch]">{cat.name}</h1>
       {cat.description && <p className="mt-4 max-w-[60ch] text-lg">{cat.description}</p>}
       <div className="mt-10"><CourseRows courses={cat.courses} showSummary /></div>
-      <p className="mt-10"><Link href="/contact" className="btn btn-primary">Enquire about these courses</Link></p>
+      <p className="mt-10"><Link href="/contact" className="btn btn-gold">Enquire about these courses</Link></p>
     </div>
   );
 }

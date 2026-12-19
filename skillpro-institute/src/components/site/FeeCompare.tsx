@@ -16,7 +16,7 @@ export function FeeCompare({ combo, all }: { combo: PublicCourse; all: PublicCou
   const pct = sum > 0 ? Math.round((saving / sum) * 100) : 0;
 
   return (
-    <section className="rounded-2xl border border-rule bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,36,62,0.35)]" aria-label={`Fee comparison for ${combo.title}`}>
+    <section className="rounded-2xl border border-rule bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,47,107,0.35)]" aria-label={`Fee comparison for ${combo.title}`}>
       <h3 className="text-xl"><Link href={`/courses/${combo.slug}`} className="!no-underline">{combo.title}</Link></h3>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
         <div>
@@ -26,7 +26,7 @@ export function FeeCompare({ combo, all }: { combo: PublicCourse; all: PublicCou
             <li className="flex justify-between gap-4 py-2 font-bold text-navy"><span>Total</span><span className="num">{formatMoney(sum, cur)}</span></li>
           </ul>
         </div>
-        <div className="rounded-xl bg-[#e6f0fd] p-5">
+        <div className="rounded-xl bg-highlight p-5">
           <p className="num text-sm font-semibold text-muted">Combined program</p>
           <p className="num mt-1 text-3xl font-extrabold text-navy">{formatMoney(own, cur)}</p>
           {saving > 0 ? (
