@@ -28,3 +28,8 @@ SVG (4-28 KB each, resolution independent), explicit `width`/`height` 1200x750 (
 - **Real-world photographs**: not added. This environment could not search stock libraries and Wikimedia has no suitable licensed photos for these topics. Original illustrations are used instead. Send photos or links (Unsplash/Pexels) and they can be slotted in.
 - **Government logos** (GST, Income Tax, TRACES, PF, ESIC): not used; government marks need permission. Text chips show the portal name.
 - **Syllabus facts** for Python/Java/Spoken English come only from the content brief; duration, fee and prerequisites are left blank until confirmed.
+
+## Update: real photographs added
+Each course now shows a real photograph (`public/course-photos/<slug>.webp`, 1200x750 WebP, 65-150 KB) in place of the illustration; the illustrations remain only as a fallback. Photos come from Unsplash (free licence, commercial use allowed, no attribution required) and each was viewed before use. Official logos still sit on top, unaltered.
+
+Caveats: the Income Tax and TDS photos show US tax forms (no Indian equivalent was available); Microsoft Office uses a generic desk photo (the clipboard reads "My Resume"); Java and Python use generic code-on-screen photos (the Python one shows Python code). Spoken English, Payroll and the combined programs use general people/office photos. Swap any of them by replacing the matching file in `public/course-photos/`, or by uploading a cover image to the course in the admin panel (which takes priority).
