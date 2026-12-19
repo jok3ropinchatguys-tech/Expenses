@@ -1,0 +1,21 @@
+import { courseArt } from "@/lib/course-art";
+
+/** Course illustration with the official tool logos shown unaltered on a white strip. Renders nothing if there is no art. */
+export function CourseArt({ slug, priority = false, logos = true, className = "" }: { slug: string; priority?: boolean; logos?: boolean; className?: string }) {
+  const a = courseArt(slug);
+  if (!a) return null;
+  return (
+    <span className={`relative block overflow-hidden ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={a.src} alt={a.alt} width={1200} height={750} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : undefined} className="block h-auto w-full" />
+      {logos && a.logos.length > 0 && (
+        <span className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1.5 shadow">
+          {a.logos.map((l) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={l.name} src={l.src} alt={l.name} title={l.name} height={24} className="h-5 w-auto max-w-20 object-contain sm:h-6" loading={priority ? "eager" : "lazy"} />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}

@@ -11,6 +11,8 @@ import { Hero3D } from "@/components/site/Hero3D";
 import { CountUp } from "@/components/site/CountUp";
 import { Spotlight } from "@/components/site/Spotlight";
 import { Magnetic } from "@/components/site/Magnetic";
+import { CourseArt } from "@/components/site/CourseArt";
+import { courseArt } from "@/lib/course-art";
 import { Tilt } from "@/components/site/Tilt";
 import { FadeIn } from "@/components/site/FadeIn";
 import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section";
@@ -159,10 +161,14 @@ export default async function HomePage() {
                 return (
                   <FadeIn as="li" key={c.id} delay={idx * 90}>
                     <Tilt max={6} className="h-full"><Link href={`/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-white text-ink no-underline shadow-sm transition-shadow hover:shadow-md">
+                      {courseArt(c.slug) ? (
+                        <CourseArt slug={c.slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+                      ) : (
                       <span aria-hidden="true" className="relative grid h-32 place-content-center bg-[linear-gradient(135deg,#10243e_0%,#1557b0_100%)]">
                         <span className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#fff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#2f80ed_0,transparent_35%)]" />
                         <Icon size={46} strokeWidth={1.5} className="float-y relative text-white" />
                       </span>
+                      )}
                       <span className="flex flex-1 flex-col p-4">
                         <span className="font-display text-lg font-bold text-navy group-hover:text-brand">{c.title}</span>
                         <span className="mt-1 line-clamp-2 text-sm text-muted">{c.summary}</span>

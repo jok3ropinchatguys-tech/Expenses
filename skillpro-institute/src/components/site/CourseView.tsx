@@ -14,6 +14,7 @@ import { formatDate, telHref } from "@/lib/format";
 import { mediaUrl } from "@/lib/data";
 
 /** The public course page. Also used (with `preview`) by the admin to show unpublished drafts. */
+import { CourseArt } from "@/components/site/CourseArt";
 import { FeeCompare } from "@/components/site/FeeCompare";
 
 export function CourseView({
@@ -68,6 +69,7 @@ export function CourseView({
             <div>
               <h1 className="max-w-[22ch]">{c.title}</h1>
               <p className="mt-4 max-w-[58ch] text-lg">{c.summary}</p>
+              {!c.cover && <CourseArt slug={c.slug} priority className="mt-6 max-w-2xl rounded-xl border border-rule shadow-[0_20px_50px_-30px_rgba(16,36,62,0.5)]" />}
               {c.status === "unavailable" && (
                 <p role="status" className="mt-5 inline-block border-l-4 border-navy bg-white px-4 py-2 font-semibold text-navy">
                   This course is not currently open for enrolment. Contact us to ask about upcoming batches.

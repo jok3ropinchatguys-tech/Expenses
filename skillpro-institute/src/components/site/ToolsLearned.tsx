@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { motifFor } from "@/lib/motif";
-import { toolsFor } from "@/lib/tools";
+import { toolsForCourse } from "@/lib/tools";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -13,7 +12,8 @@ function logoSrc(file: string): string | null {
 }
 
 export function ToolsLearned({ slug }: { slug: string }) {
-  const tools = toolsFor(motifFor(slug));
+  const tools = toolsForCourse(slug);
+  if (tools.length === 0) return null;
   return (
     <section aria-label="Tools you will use" className="mt-5 border-t border-rule pt-4">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Tools you will use</h2>
@@ -22,7 +22,7 @@ export function ToolsLearned({ slug }: { slug: string }) {
           const src = logoSrc(t.file);
           return (
             <li key={t.name} className="flex items-center gap-2 border border-rule bg-white px-2.5 py-1.5 text-sm">
-              {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" className="h-5 w-5 object-contain" />}
+              {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" height={20} className="h-5 w-auto max-w-24 object-contain" />}
               <span>{t.name}</span>
             </li>
           );

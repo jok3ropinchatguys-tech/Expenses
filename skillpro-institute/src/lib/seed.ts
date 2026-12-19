@@ -17,6 +17,7 @@ export const CATEGORY_IDS = {
   office: uid(2, "c"),
   development: uid(3, "c"),
   combined: uid(4, "c"),
+  communication: uid(5, "c"),
 };
 
 export const SEED_CATEGORIES: Category[] = [
@@ -52,6 +53,14 @@ export const SEED_CATEGORIES: Category[] = [
     name: "Software development",
     description: "Frontend, backend and other development courses.",
     displayOrder: 4,
+    archived: false,
+  },
+  {
+    id: CATEGORY_IDS.communication,
+    slug: "communication",
+    name: "Communication",
+    description: "Spoken English for everyday, academic and professional situations, from beginner to advanced.",
+    displayOrder: 5,
     archived: false,
   },
 ];
@@ -249,6 +258,37 @@ const individual: Course[] = [
     ],
   }),
 ];
+
+// Courses below come from the institute's content brief. Duration, fees, prerequisites and the exact
+// technology stack are NOT stated there, so they are left empty / "enquire" until the academic team confirms.
+function fromBrief(n: number, slug: string, title: string, category: string, summary: string, description: string, audience: string[], coverage: string[], outcomes: string[]): Course {
+  const c = make({ n, slug, title, category, summary, description, duration: "", price: null, certificate: "", outline: coverage });
+  c.duration = undefined;
+  c.certificateInfo = undefined;
+  c.audience = audience;
+  c.outcomes = outcomes;
+  return c;
+}
+individual.push(
+  fromBrief(14, "python-full-stack-development", "Python Full Stack Development", CATEGORY_IDS.development,
+    "Learn the foundations of building web applications with Python.",
+    "Introduces front-end and back-end development concepts and guides learners through web application projects using Python-based technologies.",
+    ["Beginners interested in software development", "Students and graduates", "Career switchers"],
+    ["Programming fundamentals with Python", "HTML, CSS and JavaScript fundamentals", "Front-end development concepts", "Python web framework concepts", "Database fundamentals and integration", "APIs and application workflows", "Version control and development practices", "Guided full-stack project"],
+    ["Understand the stages of web application development", "Write and structure basic Python code", "Connect application components with a database", "Build a guided portfolio project"]),
+  fromBrief(15, "java-full-stack-development", "Java Full Stack Development", CATEGORY_IDS.development,
+    "Build a foundation in Java-based web application development.",
+    "Introduces Java programming and the front-end, back-end and database concepts involved in full-stack application development.",
+    ["Students and graduates", "Beginners with suitable computer literacy", "People exploring software development careers"],
+    ["Core Java and object-oriented programming", "HTML, CSS and JavaScript fundamentals", "Front-end development concepts", "Java back-end and framework concepts", "Database fundamentals and SQL", "APIs and application workflows", "Version control and development practices", "Guided full-stack project"],
+    ["Understand Java programming fundamentals", "Develop basic front-end and back-end components", "Work with databases and application data", "Build a guided portfolio project"]),
+  fromBrief(16, "spoken-english", "Spoken English – Beginner to Advanced", CATEGORY_IDS.communication,
+    "Build communication skills for everyday, academic and professional situations.",
+    "Supports learners at different proficiency levels with confidence, fluency, vocabulary, grammar and practical communication activities tailored to their starting level and goals.",
+    ["Beginners and students", "Job seekers and working professionals", "People preparing for interviews or workplace communication"],
+    ["Level assessment and learning plan", "Basic grammar and sentence construction", "Vocabulary building and pronunciation", "Listening and comprehension practice", "Everyday conversations and speaking activities", "Professional communication and workplace expressions", "Presentation and group discussion practice", "Interview communication and confidence building"],
+    ["Speak with greater clarity and confidence", "Improve listening and conversational ability", "Use English in common workplace situations", "Prepare for interviews and professional interactions"]),
+);
 
 const T = individual[0].id;
 const G = individual[1].id;
