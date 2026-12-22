@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Download, ExternalLink } from "lucide-react";
 import type { Category, PublicCourse, SiteSettings } from "@/lib/types";
-import { Breadcrumbs, Fee, FaqList, JsonLd, SectionLabel } from "@/components/ui";
+import { Breadcrumbs, FaqList, JsonLd, SectionLabel } from "@/components/ui";
 import { CourseRows } from "./CourseRows";
 import { ToolsLearned } from "./ToolsLearned";
 import { Tilt } from "./Tilt";
@@ -16,7 +16,6 @@ import { mediaUrl } from "@/lib/data";
 import { CourseArt } from "@/components/site/CourseArt";
 import { courseGallery } from "@/lib/course-art";
 import { waLink } from "@/lib/format";
-import { FeeCompare } from "@/components/site/FeeCompare";
 
 export function CourseView({
   course: c,
@@ -77,7 +76,8 @@ export function CourseView({
               )}
             </div>
             <Tilt><div className="border border-navy bg-white p-5">
-              <Fee fee={c.fee} size="lg" course={{ slug: c.slug, title: c.title }} />
+              <p className="font-display text-xl font-bold text-navy">Interested in this course?</p>
+              <p className="mt-1 text-sm text-muted">Ask us about the fee, the next batch and how the classes run.</p>
               <Link href={preview ? "#" : enquireHref} className="btn btn-gold mt-4 w-full">
                 Enquire about this course
               </Link>
@@ -199,13 +199,6 @@ export function CourseView({
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-
-          {category?.slug === "combined-diploma-programs" && related.length > 1 && (
-            <section aria-labelledby="compare-h">
-              <h2 id="compare-h" className="mb-5">Combined vs separate fees</h2>
-              <FeeCompare combo={c} all={related} />
             </section>
           )}
 

@@ -20,8 +20,8 @@ export default async function CoursesPage() {
     <div className="wrap py-12 sm:py-16">
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Courses", path: "/courses" }])} />
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Courses" }]} />
-      <h1 className="mt-6 max-w-[20ch]">Courses and fees</h1>
-      <p className="mt-4 max-w-[60ch] text-lg">Pick a course to see its outline, duration and fee. Not sure where to start? <Link href="/contact">Ask us</Link>.</p>
+      <h1 className="mt-6 max-w-[20ch]">Our courses</h1>
+      <p className="mt-4 max-w-[60ch] text-lg">Pick a course to see its outline and duration. Not sure where to start? <Link href="/contact">Ask us</Link>.</p>
       {courses.length === 0 && <p className="mt-10">Courses will be listed here shortly. Please <Link href="/contact">contact us</Link> for the current list.</p>}
       {cats.length > 1 && (
         <nav aria-label="Course categories" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-rule py-3 text-sm font-semibold">
@@ -41,7 +41,6 @@ export default async function CoursesPage() {
       {uncategorised.length > 0 && (
         <section className="mt-14"><h2 className="mb-5">More courses</h2><CourseRows courses={uncategorised} showSummary /></section>
       )}
-      <p className="mt-12 max-w-[70ch] text-sm text-muted">Fees are as entered by {s.instituteName}. Promotional fees can change, so please confirm the current fee when you enquire.</p>
     </div>
   );
 }

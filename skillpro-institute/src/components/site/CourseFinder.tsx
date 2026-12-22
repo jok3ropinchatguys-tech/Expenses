@@ -78,7 +78,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 {i === 0 && <span className="num text-xs font-bold uppercase tracking-wide text-accent">Best match</span>}
                 <p className="text-lg font-bold text-navy">{c.title}</p>
                 <p className="mt-1 text-sm text-muted">{c.summary}</p>
-                <p className="num mt-2 text-sm font-semibold">{[c.duration, c.fee].filter(Boolean).join(" · ")}</p>
+                <p className="num mt-2 text-sm font-semibold">{[c.duration].filter(Boolean).join(" · ")}</p>
                 <Link href={`/courses/${c.slug}`} className="btn btn-primary mt-3 inline-flex items-center gap-2">View course <ArrowRight size={16} aria-hidden="true" /></Link>
               </li>
             ))}

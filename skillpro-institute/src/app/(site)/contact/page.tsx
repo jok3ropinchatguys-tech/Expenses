@@ -25,7 +25,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])} />
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Contact" }]} />
       <h1 className="mt-6">Contact {s.shortName}</h1>
-      <p className="mt-4 max-w-[58ch] text-lg">Ask about a course, its fee or the next batch. We will reply by the method you choose.</p>
+      <p className="mt-4 max-w-[58ch] text-lg">Ask about a course, its fee details or the next batch. We will reply by the method you choose.</p>
 
       <div className="mt-12 grid gap-14 lg:grid-cols-[1.1fr_0.9fr]">
         <section aria-labelledby="enquire-h">

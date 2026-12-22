@@ -15,12 +15,11 @@ import { CourseArt } from "@/components/site/CourseArt";
 import { courseArt } from "@/lib/course-art";
 import { Tilt } from "@/components/site/Tilt";
 import { FadeIn } from "@/components/site/FadeIn";
-import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section";
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
 import { SAMPLE_TESTIMONIALS, TESTIMONIALS } from "@/lib/testimonials";
 import { motifFor, type Motif } from "@/lib/motif";
-import { formatMoney } from "@/lib/format";
 import { parseBatches } from "@/lib/batches";
+import { PathCards } from "@/components/site/PathCards";
 import { BatchList } from "@/components/site/BatchList";
 
 const STRIP: { icon: LucideIcon; label: string }[] = [
@@ -48,32 +47,9 @@ export default async function HomePage() {
   const popular = [...live].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
   const combinedSlug = categories.find((c) => c.slug === "combined-diploma-programs");
   const isCombined = (c: (typeof live)[number]) => Boolean(combinedSlug && c.categoryId === combinedSlug.id);
-  const toPlan = (c: (typeof live)[number]): PricingPlan => ({
-    slug: c.slug,
-    name: c.title,
-    description: c.summary,
-    amount: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.amount : null,
-    currency: c.fee.kind === "exact" || c.fee.kind === "starting" ? c.fee.currency : "INR",
-    featured: c.featured,
-    fee: c.fee,
-    facts: [
-      c.duration ? { icon: "clock" as const, text: c.duration } : null,
-      c.deliveryMode ? { icon: "mode" as const, text: c.deliveryMode } : null,
-      c.certificateInfo ? { icon: "cert" as const, text: c.certificateInfo } : null,
-    ].filter((x): x is NonNullable<typeof x> => x !== null),
-    includes: c.modules.slice(0, 4).map((m) => m.title),
-  });
-  const pick = (list: typeof live) => [...list].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3).map(toPlan);
-  const pricingGroups = [
-    { label: "Individual courses", plans: pick(live.filter((c) => !isCombined(c))) },
-    { label: "Combined programs", plans: pick(live.filter(isCombined)) },
-  ];
-  const priceNote = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" || c.fee.kind === "enquire" ? [c.fee.note] : [])).find(Boolean);
-  const amounts = live.flatMap((c) => (c.fee.kind === "exact" || c.fee.kind === "starting" ? [c.fee.amount] : []));
   const stats = [
     { value: live.length, label: "Programs", currency: undefined as string | undefined },
     { value: live.filter(isCombined).length, label: "Combined diplomas", currency: undefined as string | undefined },
-    ...(amounts.length ? [{ value: Math.min(...amounts), label: "Fees start from", currency: "INR" as string | undefined }] : []),
     { value: new Set(live.map((c) => c.certificateInfo).filter(Boolean)).size, label: "Certificate levels", currency: undefined as string | undefined },
   ];
   const preview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
@@ -195,7 +171,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-[46ch] text-white/85">{s.description}</p>
             <Magnetic className="mt-6"><Link href="/about" className="btn btn-light !rounded-md">Learn more</Link></Magnetic>
           </div>
-          <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-3">
             {stats.map((st) => (
               <div key={st.label} className="bg-navy px-4 py-6 text-center">
                 <dd className="font-display text-3xl font-extrabold text-[#8fbaff]"><CountUp value={st.value} currency={st.currency} /></dd>
@@ -206,7 +182,14 @@ export default async function HomePage() {
         </FadeIn>
       </section>
 
-      {pricingGroups.some((g) => g.plans.length > 0) && <PricingSection groups={pricingGroups.filter((g) => g.plans.length > 0)} note={priceNote} />}
+      <section className="section" aria-labelledby="paths-h">
+        <div className="wrap">
+          <p className="folio">Learning paths</p>
+          <h2 id="paths-h" className="max-w-[24ch]">Explore our core modules, level by level</h2>
+          <div className="mt-8"><PathCards courses={live} compact /></div>
+          <p className="mt-8"><Link href="/learning-paths" className="font-semibold">See all paths →</Link> <span className="mx-2 text-muted">·</span> <Link href="/dashboard" className="font-semibold">Open my dashboard →</Link></p>
+        </div>
+      </section>
 
       <section className="wrap py-14" aria-labelledby="tools-h">
         <FadeIn>
@@ -214,7 +197,7 @@ export default async function HomePage() {
           <div className="grid gap-5 md:grid-cols-3">
             {[
               { href: "/course-finder", t: "Find my course", d: "Answer 3 quick questions and get a suggestion." },
-              { href: "/fee-comparison", t: "Compare fees", d: "See what a combined program saves against separate courses." },
+              { href: "/learning-paths", t: "Learning paths", d: "See how our courses build on each other, level by level." },
               { href: "/demo-class", t: "Free demo class", d: "Try a class before you decide. Pick a time that suits you." },
             ].map((x) => (
               <Tilt key={x.href}><Link href={x.href} className="block h-full rounded-2xl border border-rule bg-white p-6 !no-underline transition hover:border-accent"><p className="text-xl font-bold text-navy">{x.t}</p><p className="mt-2 text-muted">{x.d}</p><span className="mt-4 inline-flex items-center gap-2 font-semibold text-accent">Open <ArrowRight size={16} aria-hidden="true" /></span></Link></Tilt>

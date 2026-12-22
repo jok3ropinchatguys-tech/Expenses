@@ -37,53 +37,13 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
 }
 
 /** Public fee presentation. Never shows 0, placeholders, or a strike-through without a real original price. */
-export function Fee({ fee, size = "md", showNote = true, course }: { fee: PublicFee; size?: "sm" | "md" | "lg"; showNote?: boolean; course?: { slug: string; title: string } }) {
-  if (fee.kind === "none") return null;
-  const big = size === "lg" ? "text-4xl" : size === "md" ? "text-2xl" : "text-lg";
-  if (fee.kind === "enquire") {
-    return (
-      <div>
-        <p className="font-display text-base font-bold text-navy">Contact us for fee details</p>
-        {showNote && fee.note && <p className="mt-1 text-sm text-muted">{fee.note}</p>}
-      </div>
-    );
-  }
-  return (
-    <div>
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        {fee.kind === "starting" && <span className="text-sm font-semibold text-muted">Starting from</span>}
-        {course ? (
-          <FeeButton fee={fee} course={course}><span className={`num font-display font-extrabold text-navy ${big}`}>{formatMoney(fee.amount, fee.currency)}</span></FeeButton>
-        ) : (
-          <span className={`num font-display font-extrabold text-navy ${big}`}>{formatMoney(fee.amount, fee.currency)}</span>
-        )}
-        {fee.originalAmount != null && (
-          <span className="num text-base text-muted">
-            <span className="sr-only">Original price </span>
-            <s>{formatMoney(fee.originalAmount, fee.currency)}</s>
-          </span>
-        )}
-      </p>
-      {fee.offerEndsOn && <p className="mt-1 text-sm text-muted">Offer valid until {formatDate(fee.offerEndsOn)}</p>}
-      {showNote && fee.paymentInfo && <p className="mt-1 text-sm text-ink">{fee.paymentInfo}</p>}
-      {showNote && fee.note && <p className="mt-1 text-sm text-muted">{fee.note}</p>}
-    </div>
-  );
+/** Prices are intentionally not shown on the public site; courses show an enquiry prompt instead. */
+export function Fee(_props: { fee?: PublicFee; size?: "sm" | "md" | "lg"; showNote?: boolean; course?: { slug: string; title: string } }) {
+  return null;
 }
 
-/** Compact one-line fee used inside ledger rows. */
-export function FeeInline({ fee, course }: { fee: PublicFee; course?: { slug: string; title: string } }) {
-  if (fee.kind === "exact" || fee.kind === "starting") {
-    const inner = (
-      <span className="num font-display font-extrabold text-navy">
-        {fee.kind === "starting" && <span className="mr-1 text-xs font-semibold text-muted">from</span>}
-        {formatMoney(fee.amount, fee.currency)}
-      </span>
-    );
-    return course ? <FeeButton fee={fee} course={course} className="px-1.5 py-0.5">{inner}</FeeButton> : inner;
-  }
-  if (fee.kind === "enquire") return <span className="text-sm font-semibold text-muted">Enquire for fee</span>;
-  return null;
+export function FeeInline(_props: { fee?: PublicFee; course?: { slug: string; title: string } }) {
+  return <span className="text-sm font-semibold text-brand">Enquire →</span>;
 }
 
 export function JsonLd({ data }: { data: unknown }) {

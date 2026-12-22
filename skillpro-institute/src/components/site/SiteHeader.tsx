@@ -8,11 +8,12 @@ import { MobileNav } from "./MobileNav";
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Courses" },
-  { href: "/about", label: "About" },
+  { href: "/learning-paths", label: "Paths" },
   { href: "/batches", label: "Batches" },
   { href: "/course-finder", label: "Course finder" },
-  { href: "/faq", label: "FAQ" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/dashboard", label: "My dashboard" },
 ];
 
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
@@ -34,7 +35,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
             {settings.email && <a href={`mailto:${settings.email}`} className="flex items-center gap-2 !text-white/90 no-underline hover:underline"><Mail size={14} aria-hidden="true" />{settings.email}</a>}
           </p>
           <p className="flex items-center gap-5 whitespace-nowrap">
-            <Link href="/courses" className="!text-white/90 no-underline hover:underline">Courses &amp; fees</Link>
+            <Link href="/courses" className="!text-white/90 no-underline hover:underline">Courses</Link>
             <Link href="/faq" className="!text-white/90 no-underline hover:underline">FAQ</Link>
             <Link href="/contact" className="font-bold !text-white no-underline hover:underline">Enquire now</Link>
           </p>
@@ -42,7 +43,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
       </div>
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-4">
         <Wordmark settings={settings} light />
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="font-display text-[0.95rem] font-bold !text-white no-underline hover:!text-gold">
               {l.label}

@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 export default async function Page() {
   const courses = (await getPublicCourses()).filter((c) => c.status === "published");
-  const items = courses.map((c) => ({ slug: c.slug, title: c.title, summary: c.summary, duration: c.duration, fee: c.fee.kind === "exact" || c.fee.kind === "starting" ? (c.fee.kind === "starting" ? "from " : "") + formatMoney(c.fee.amount, c.fee.currency) : undefined }));
+  const items = courses.map((c) => ({ slug: c.slug, title: c.title, summary: c.summary, duration: c.duration }));
   return (
     <div className="wrap py-12 sm:py-16">
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Course finder" }]} />

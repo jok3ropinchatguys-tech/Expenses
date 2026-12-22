@@ -100,16 +100,6 @@ export function courseLd(c: PublicCourse, s: SiteSettings) {
     description: truncate(markdownToPlain(c.summary || c.description), 300),
     url: absoluteUrl(`/courses/${c.slug}`),
     provider: { "@type": "EducationalOrganization", name: s.instituteName, url: absoluteUrl("/") },
-    ...(c.fee.kind === "exact"
-      ? {
-          offers: {
-            "@type": "Offer",
-            price: c.fee.amount,
-            priceCurrency: c.fee.currency,
-            category: "Paid",
-          },
-        }
-      : {}),
   };
 }
 
