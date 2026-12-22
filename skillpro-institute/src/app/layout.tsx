@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
 import "./globals.css";
 import { getSettings } from "@/lib/data";
 import { siteOrigin } from "@/lib/env";
 
-export const viewport: Viewport = { themeColor: "#1674D1", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#080d19", width: "device-width", initialScale: 1 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();

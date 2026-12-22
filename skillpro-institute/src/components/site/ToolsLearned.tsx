@@ -21,7 +21,7 @@ export function ToolsLearned({ slug }: { slug: string }) {
         {tools.map((t) => {
           const src = logoSrc(t.file);
           return (
-            <li key={t.name} className="flex items-center gap-2 border border-rule bg-white px-2.5 py-1.5 text-sm">
+            <li key={t.name} className="flex items-center gap-2 border border-rule bg-[#ffffff] text-[#263449] px-2.5 py-1.5 text-sm rounded-md">
               {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" height={20} className="h-5 w-auto max-w-24 object-contain" />}
               <span>{t.name}</span>
             </li>

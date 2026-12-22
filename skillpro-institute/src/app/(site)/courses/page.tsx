@@ -32,7 +32,7 @@ export default async function CoursesPage() {
         <section key={cat.id} id={cat.slug} className="mt-14 scroll-mt-6 grid gap-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12" aria-labelledby={`${cat.slug}-h`}>
           <div>
             <SectionLabel n={String(i + 1).padStart(2, "0")}>Area</SectionLabel>
-            <h2 id={`${cat.slug}-h`}><Link href={`/categories/${cat.slug}`} className="!text-navy no-underline hover:!text-brand">{cat.name}</Link></h2>
+            <h2 id={`${cat.slug}-h`}><Link href={`/categories/${cat.slug}`} className="!text-[#f6f1e6] no-underline hover:!text-brand">{cat.name}</Link></h2>
             {cat.description && <p className="mt-3 text-muted">{cat.description}</p>}
           </div>
           <CourseRows courses={cat.courses} showSummary />

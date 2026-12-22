@@ -28,7 +28,7 @@ function PricingSwitch({ tabs, value, onChange }: { tabs: string[]; value: numbe
     <div className="flex justify-center">
       <div role="tablist" aria-label="Course type" className="relative z-10 flex w-fit rounded-full border border-rule bg-white p-1">
         {tabs.map((t, i) => (
-          <button key={t} role="tab" aria-selected={value === i} onClick={() => onChange(i)} className={`relative z-10 h-11 rounded-full px-5 font-display text-sm font-bold transition-colors sm:px-7 ${value === i ? "text-white" : "text-muted hover:text-navy"}`}>
+          <button key={t} role="tab" aria-selected={value === i} onClick={() => onChange(i)} className={`relative z-10 h-11 rounded-full px-5 font-display text-sm font-bold transition-colors sm:px-7 ${value === i ? "text-[#111827]" : "text-muted hover:text-navy"}`}>
             {value === i && <motion.span layoutId="pricing-switch" className="absolute inset-0 rounded-full border-4 border-brand bg-gradient-to-t from-brand via-accent to-brand shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 30 }} />}
             <span className="relative">{t}</span>
           </button>
@@ -49,7 +49,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
   const plans = groups[tab]?.plans ?? [];
   return (
     <section ref={ref} aria-labelledby="pricing-h" className="relative overflow-hidden bg-surface px-4 py-16 sm:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-40" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #1674D1 0%, transparent 65%)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-full opacity-[0.14]" style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #d4b483 0%, transparent 65%)" }} />
       <div className="relative mx-auto mb-8 max-w-3xl text-center">
         <TimelineContent as="h2" animationNum={0} timelineRef={ref} customVariants={revealVariants} className="!text-3xl sm:!text-5xl">
           <span id="pricing-h">Programs and fees that fit your </span>
@@ -71,7 +71,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
               <CardHeader className="text-left">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="!text-2xl">{p.name}</h3>
-                  {p.featured && <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">Featured</span>}
+                  {p.featured && <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-bold text-[#111827]">Featured</span>}
                 </div>
                 <p className="text-sm text-muted">{p.description}</p>
                 <div className="flex items-baseline pt-2">
@@ -85,7 +85,7 @@ export function PricingSection({ groups, note }: { groups: { label: string; plan
                 </div>
               </CardHeader>
               <CardContent>
-                <Link href={`/contact?course=${p.slug}`} className={`mb-6 block w-full rounded-xl border p-3.5 text-center font-display text-lg font-bold no-underline border-gold bg-gold text-navy shadow-lg shadow-gold/30 transition-colors hover:bg-gold-dark`}>
+                <Link href={`/contact?course=${p.slug}`} className={`mb-6 block w-full rounded-xl border p-3.5 text-center font-display text-lg font-bold no-underline border-[#dcc291] bg-[linear-gradient(135deg,#f1dcb0,#d4b483_50%,#b8935a)] text-[#111827] shadow-lg shadow-gold/30 transition hover:brightness-110`}>
                   Enquire now
                 </Link>
                 <ul className="space-y-2 py-4">

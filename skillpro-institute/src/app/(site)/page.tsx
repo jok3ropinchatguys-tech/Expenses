@@ -93,8 +93,9 @@ export default async function HomePage() {
       {homeFaqs.length > 0 && <JsonLd data={faqLd(homeFaqs)} />}
 
       {/* Hero */}
-      <Spotlight className="overflow-hidden bg-[linear-gradient(110deg,#ffffff_0%,#ffffff_55%,#e6f0fd_100%)]">
+      <Spotlight className="lux-hero overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="lux-diamond absolute right-[44%] top-[8%] hidden lg:block" />
         <span className="drift absolute left-[6%] top-[14%] h-24 w-24 rounded-full border-[10px] border-accent/15" />
         <span className="drift absolute right-[8%] top-[10%] h-14 w-14 rounded-xl bg-accent/10 [animation-delay:-4s]" />
         <span className="drift absolute bottom-[12%] left-[44%] h-10 w-10 rounded-full bg-brand/10 [animation-delay:-8s]" />
@@ -103,7 +104,7 @@ export default async function HomePage() {
       <section className="relative">
         <div className="wrap grid items-center gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
           <div>
-            {s.hero.eyebrow && <p className="folio !text-navy">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
+            {s.hero.eyebrow && <p className="folio">{s.hero.eyebrow}<span aria-hidden="true" className="hidden" /></p>}
             <h1 className="!text-[clamp(2.2rem,1.3rem+3.6vw,3.9rem)] !leading-[1.08]">
               {head} <mark className="rounded-sm bg-highlight px-2 text-navy [box-decoration-break:clone]"><span className="shine-text">{tail}</span></mark>
             </h1>
