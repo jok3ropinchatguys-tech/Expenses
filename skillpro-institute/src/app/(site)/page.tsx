@@ -54,8 +54,6 @@ export default async function HomePage() {
       <nav aria-label="More" className="gateway-links">
         <div className="wrap flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-5 font-display text-sm font-bold uppercase tracking-[0.12em]">
           {combined && <Link href={`/categories/${combined.slug}`}>{combined.name}</Link>}
-          <Link href="/learning-paths">Learning paths</Link>
-          <Link href="/batches">Batches</Link>
           <Link href="/demo-class">Free demo class</Link>
           <Link href="/course-finder">Find my course</Link>
           <Link href="/contact">Contact</Link>

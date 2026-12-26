@@ -48,9 +48,6 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
                 {l.label}
               </Link>
             ))}
-            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-gold my-4">
-              Enquire now
-            </Link>
           </nav>
         </div>
       )}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
-import { telHref } from "@/lib/format";
+import { telHref, waLink } from "@/lib/format";
 import { Wordmark } from "./Wordmark";
 
 export function SiteFooter({ settings, courses }: { settings: SiteSettings; courses: { slug: string; title: string }[] }) {
@@ -10,6 +10,26 @@ export function SiteFooter({ settings, courses }: { settings: SiteSettings; cour
   const social = Object.entries(settings.social).filter(([, v]) => v);
   return (
     <footer className="bg-navy text-white/85">
+      <div className="border-b border-white/15">
+        <div className="wrap flex flex-col items-start justify-between gap-5 py-8 md:flex-row md:items-center">
+          <div>
+            <p className="font-display text-xl font-bold !text-white">Questions about a course? Talk to us.</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              {[settings.phone, settings.phoneSecondary].filter(Boolean).map((p) => (
+                <a key={p} href={telHref(p)} className="num font-semibold !text-white/90 no-underline hover:underline">{p}</a>
+              ))}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/contact" className="btn btn-gold">Enquire now</Link>
+            {settings.whatsapp && (
+              <a href={waLink(settings.whatsapp, `Hello ${settings.shortName}, I would like to know more about your courses.`)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light">
+                WhatsApp {settings.whatsapp.replace(/^91/, "+91 ")}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Wordmark settings={settings} light />
