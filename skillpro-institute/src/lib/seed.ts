@@ -305,11 +305,11 @@ function combo(n: number, slug: string, title: string, hours: string, level: str
     title,
     category: C,
     summary: sub
-      ? `${sub}. ${hours} combined program.`
-      : `A ${hours} combined program covering ${parts.map((p) => p[0]).join(", ")}.`,
+      ? `${sub}.`
+      : `A combined program covering ${parts.map((p) => p[0]).join(", ")}.`,
     description: `A combined program that brings together ${parts
       .map((p) => `**${p[0]}**`)
-      .join(", ")} in one ${hours} course of study.`,
+      .join(", ")} in one course of study.`,
     duration: hours,
     price,
     certificate: level,

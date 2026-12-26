@@ -45,7 +45,7 @@ export function toPublicCourse(c: Course, now = new Date()): PublicCourse | null
     trainerName: c.trainerName,
     trainerBio: c.trainerBio,
     level: c.level,
-    duration: c.duration,
+    duration: undefined, // hours and add-on details are intentionally not shown publicly
     deliveryMode: c.deliveryMode,
     languages: c.languages,
     eligibility: c.eligibility,

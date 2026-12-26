@@ -31,7 +31,6 @@ export function CourseView({
   preview?: boolean;
 }) {
   const facts: [string, string | undefined][] = [
-    ["Duration", c.duration],
     ["Mode", c.deliveryMode],
     ["Level", c.level],
     ["Language", c.languages],
